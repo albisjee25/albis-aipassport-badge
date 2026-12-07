@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { CapsuleStore } from '../lib/capsules.js'
 import { Pairing } from '../lib/pairing.js'
 import { startServer } from '../lib/server.js'
 import { Store } from '../lib/store.js'
@@ -14,8 +15,9 @@ const quiet = { info() {}, warn() {}, error() {} }
 async function boot() {
   const dir = mkdtempSync(join(tmpdir(), 'cb-e2e-'))
   const store = new Store({ dir })
+  const capsules = new CapsuleStore({ dir })
   const pairing = new Pairing({ file: join(dir, 'devices.json'), log: quiet })
-  const server = await startServer({ store, pairing, port: 0, host: '127.0.0.1', log: quiet })
+  const server = await startServer({ store, pairing, capsules, port: 0, host: '127.0.0.1', log: quiet })
   const port = server.address().port
   const base = `http://127.0.0.1:${port}`
   const call = async (path, { method = 'GET', body, headers = {} } = {}) => {
@@ -24,7 +26,7 @@ async function boot() {
   }
   const tools = {}
   registerTools({ tools: { register: (def) => { tools[def.name] = def } } }, { store, port })
-  return { store, pairing, server, port, base, call, tools, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(r) }) }
+  return { store, capsules, pairing, server, port, base, call, tools, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(r) }) }
 }
 
 async function pair(app) {
@@ -148,5 +150,64 @@ test('对话工具 badge_update / badge_memo（3 星上限）工作正常', asyn
     await app.tools.badge_memo.execute({ action: 'star', index: 3 })
     const fourth = await app.tools.badge_memo.execute({ action: 'star', index: 4 })
     assert.ok(fourth.includes('最多允许标记 3 条'))
+  } finally { await app.close() }
+})
+
+test('闪念胶囊上传 ADPCM → 转存 WAV → 拉取列表与播放 → 删除', async () => {
+  const app = await boot()
+  try {
+    assert.equal((await app.call('/api/device/capsules', { method: 'POST' })).status, 401)
+
+    const token = await pair(app)
+    const pullReq = await app.call('/api/capsules/pull', { method: 'POST' })
+    assert.equal(pullReq.status, 200)
+    assert.equal(pullReq.json.pulling, true)
+    const pollWithPull = await app.call('/api/device/profile?since=0', { headers: { 'X-Device-Token': token } })
+    assert.equal(pollWithPull.json.pull_capsules, true)
+
+    const adpcm = Buffer.alloc(1600, 0x33) // 200 ms @ 16 kHz ADPCM
+    const up = await fetch(`${app.base}/api/device/capsules`, {
+      method: 'POST',
+      headers: {
+        'X-Device-Token': token,
+        'Content-Type': 'application/octet-stream',
+        'X-Capsule-Id': '12',
+        'X-Capsule-Ts': '1750000200',
+        'X-Capsule-Duration-Ms': '2400',
+      },
+      body: adpcm,
+    })
+    assert.equal(up.status, 200)
+    const upJson = await up.json()
+    assert.equal(upJson.ok, true)
+    assert.equal(upJson.count, 1)
+
+    await app.call('/api/device/state', { method: 'POST', headers: { 'X-Device-Token': token }, body: { capsules: 0 } })
+    const list = await app.call('/api/capsules')
+    assert.equal(list.status, 200)
+    assert.equal(list.json.pulling, false)
+    assert.equal(list.json.capsules.length, 1)
+    const id = list.json.capsules[0].id
+
+    const wavRes = await fetch(`${app.base}/api/capsules/${encodeURIComponent(id)}.wav`, {
+      headers: { Range: 'bytes=0-43' },
+    })
+    assert.equal(wavRes.status, 206)
+    const hdr = Buffer.from(await wavRes.arrayBuffer())
+    assert.equal(hdr.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(hdr.readUInt32LE(24), 16000)
+
+    const dl = await fetch(`${app.base}/api/capsules/${encodeURIComponent(id)}.wav?download=1`)
+    assert.equal(dl.status, 200)
+    assert.ok((dl.headers.get('content-disposition') || '').includes('attachment'))
+    assert.equal((await dl.arrayBuffer()).byteLength, 44 + adpcm.length * 4)
+
+    const del = await app.call(`/api/capsules/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    assert.equal(del.status, 200)
+    assert.equal(del.json.capsules.length, 0)
+
+    const html = await (await fetch(`${app.base}/`)).text()
+    assert.ok(html.includes('闪念录音'))
+    assert.ok(html.includes('16 kHz · WAV 原声'))
   } finally { await app.close() }
 })

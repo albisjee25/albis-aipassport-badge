@@ -3,6 +3,7 @@
 import { mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { CapsuleStore } from './lib/capsules.js'
 import { Pairing } from './lib/pairing.js'
 import { startServer } from './lib/server.js'
 import { Store } from './lib/store.js'
@@ -32,8 +33,9 @@ export async function apply(ctx, config = {}) {
   mkdirSync(dataDir, { recursive: true })
 
   const store = new Store({ dir: dataDir })
+  const capsules = new CapsuleStore({ dir: dataDir })
   const pairing = new Pairing({ file: join(dataDir, 'devices.json'), log: logger }).startDiscovery(cfg.port)
-  const server = await startServer({ store, pairing, port: cfg.port, host: cfg.host, log: logger })
+  const server = await startServer({ store, pairing, capsules, port: cfg.port, host: cfg.host, log: logger })
   logger.info(`[badge] 赛博工牌已启动：http://127.0.0.1:${cfg.port}`)
 
   registerTools(ctx, { store })
