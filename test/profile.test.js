@@ -106,7 +106,8 @@ test('大众化命名、5 风格 × 14 色卡、7 内置插画与固件 cb_model
   }
 
   const payload = devicePayload(normalize(DEFAULT_PROFILE))
-  assert.equal('mute' in payload, false)
+  assert.equal(payload.muted, 0)
+  assert.equal(devicePayload(normalize({ muted: true })).muted, 1)
   assert.equal('sleep_seq' in payload, false)
   assert.equal('sub_scene' in payload, true)
   assert.equal('mood_idx' in payload, true)

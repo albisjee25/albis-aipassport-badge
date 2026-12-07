@@ -55,6 +55,9 @@ test('配对 → 拿资料 → 后台同步下发新字段 → 拉取照片', as
     const first = await app.call('/api/device/profile?since=0', { headers: h })
     assert.equal(first.json.changed, true)
     assert.equal(first.json.profile.name, '刘杰')
+    assert.equal(first.json.profile.muted, 0)
+    assert.ok(Number.isInteger(first.json.epoch) && first.json.epoch > 1700000000)
+    assert.ok(Number.isInteger(first.json.tz_off))
 
     const put = await app.call('/api/profile', {
       method: 'PUT',
@@ -64,6 +67,7 @@ test('配对 → 拿资料 → 后台同步下发新字段 → 拉取照片', as
         palette_idx: 2,
         sub_scene: 1,
         mood_idx: 3,
+        muted: true,
         qrs: [{ label: '微信好友', url: 'https://u.wechat.com/M1234', channel: 1 }],
         memos: [
           { text: '任务1', done: false, star: true },
@@ -76,14 +80,21 @@ test('配对 → 拿资料 → 后台同步下发新字段 → 拉取照片', as
     assert.equal(put.json.profile.name, '高鸣')
     assert.equal(put.json.profile.sub_scene, 1)
     assert.equal(put.json.profile.mood_idx, 3)
+    assert.equal(put.json.profile.muted, true)
     assert.equal(put.json.profile.memos.filter((m) => m.star).length, 3)
 
     const next = await app.call(`/api/device/profile?since=${first.json.version}`, { headers: h })
     assert.equal(next.json.changed, true)
     assert.equal(next.json.profile.sub_scene, 1)
     assert.equal(next.json.profile.mood_idx, 3)
+    assert.equal(next.json.profile.muted, 1)
     assert.equal(next.json.profile.memo_star, 0b0111)
     assert.deepEqual(next.json.profile.qrs, [{ label: '微信好友', url: 'https://u.wechat.com/M1234', channel: 1 }])
+
+    const stResp = await app.call('/api/device/state', { method: 'POST', headers: h, body: { touches: 3 } })
+    assert.equal(stResp.status, 200)
+    assert.ok(Number.isInteger(stResp.json.epoch) && stResp.json.epoch > 1700000000)
+    assert.ok(Number.isInteger(stResp.json.tz_off))
 
     app.store.savePhoto({ png: Buffer.from([137, 80, 78, 71]), rgb565a8: Buffer.alloc(62208, 0x55) })
     const ph = await fetch(`${app.base}/api/device/photo`, { headers: h })
@@ -97,8 +108,19 @@ test('Web 后台、7 内置头像静态资源与 /api/meta 均正常返回', asy
   try {
     const html = await (await fetch(`${app.base}/`)).text()
     assert.ok(html.includes('同步到工牌'))
+    assert.ok(html.includes('/assets/tokens.css'))
     assert.equal(html.includes('远程息屏'), false)
     assert.equal(html.includes('工牌在线'), false)
+
+    const tokensRes = await fetch(`${app.base}/assets/tokens.css`)
+    assert.equal(tokensRes.status, 200)
+    const tokensText = await tokensRes.text()
+    assert.ok(tokensText.includes('--tint-lagoon'))
+
+    const info = (await app.call('/api/info')).json
+    assert.equal(info.ok, true)
+    assert.equal(typeof info.profile.style_id, 'number')
+    assert.ok(info.profile.avatar_src && info.profile.avatar_src.startsWith('/assets/avatars/'))
 
     const meta = (await app.call('/api/meta')).json
     assert.equal(meta.styles.length, 5)

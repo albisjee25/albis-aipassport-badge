@@ -51,7 +51,7 @@ test('id 与包名一致，注册侧边栏入口和主页面', () => {
 
 test('服务在线：显示工牌资料、状态和战绩', () => {
   const t = pageText({ status: 'up', info: info() })
-  for (const s of ['高鸣', 'ALBIS', '产品经理', '工牌在线 · 电量 87%', '大字：开会中', '皮肤：ACID', '便签还剩 3 条', '编辑我的工牌', '163', '36']) assert.ok(t.includes(s), s)
+  for (const s of ['高鸣', 'ALBIS', '产品经理', '在线', '电量', '87%', '状态', '开会中', '风格', 'ACID', '待办', '剩 3 条', '编辑我的工牌', '163', '36']) assert.ok(t.includes(s), s)
   assert.ok(!t.includes('请求连接'))
 })
 
@@ -61,19 +61,69 @@ test('有工牌请求配对：页面最上面出现配对码和按钮', () => {
   assert.ok(t.includes('允许') && t.includes('拒绝'))
 })
 
-test('工牌从没连过：告诉主人怎么联网配对', () => {
+test('工牌从没连过：展示三步配网指引', () => {
   const t = pageText({ status: 'up', info: info({ device: { online: false, last_seen_s: null, battery: -1, touches: 0, lucky: 0, today: 0, days: [] } }) })
-  assert.ok(t.includes('工牌还没连接过'))
-  assert.ok(t.includes('蓝牙配网'))
+  for (const s of ['未连接', '蓝牙配网', '01', '02', '03']) assert.ok(t.includes(s), s)
 })
 
 test('服务没起来：说明原因，不抛错', () => {
-  assert.ok(pageText({ status: 'down' }).includes('工牌服务没在运行'))
-  assert.ok(pageText({ status: 'checking' }).includes('正在检查服务'))
+  assert.ok(pageText({ status: 'down' }).includes('工牌服务未运行'))
+  assert.ok(pageText({ status: 'checking' }).includes('检查服务中'))
 })
 
 test('按键说明和固件一致：四张卡片和摸鱼池的按法都在', () => {
   const t = pageText({ status: 'up', info: info() })
-  for (const s of ['切换状态', '切换下一张名片二维码', '长按标记完成', '一键息屏', '自动回到工牌页', '撒鱼食', '对着麦克风吹气', '上岸']) assert.ok(t.includes(s), s)
+  for (const s of ['切换状态或心情', '切换名片码', '标记完成', '息屏或唤醒', '自动返回工牌页', '撒鱼食', '水面起风', '上岸']) assert.ok(t.includes(s), s)
   assert.ok(!t.includes('NFC') && !t.includes('答案之书'))
+  assert.ok(!t.includes('16×16'))
+})
+
+test('界面可见文案不包含阅读类标点符号', () => {
+  const visibleText = (state) => {
+    const walk = (n, out = []) => {
+      if (n === null || n === undefined || n === false) return out
+      if (typeof n === 'string' || typeof n === 'number') { out.push(String(n)); return out }
+      if (Array.isArray(n)) { n.forEach((c) => walk(c, out)); return out }
+      if (typeof n.type === 'function') return walk(n.type({ ...n.props, children: n.children }), out)
+      if (n.type === 'style') return out
+      n.children.forEach((c) => walk(c, out))
+      return out
+    }
+    const { registered } = load(state)
+    return walk(registered.find((r) => r.opts.name === 'main').comp()).join(' ')
+  }
+  const badPunct = /[·：（）“”、；，。…≤]/
+  for (const st of [
+    { status: 'up', info: info({ pairing: [{ code: '4821', ip: '192.168.1.9', age_s: 2 }] }) },
+    { status: 'up', info: info({ device: { online: false, last_seen_s: null, battery: -1, touches: 0, lucky: 0, today: 0, days: [] } }) },
+    { status: 'down' },
+    { status: 'checking' },
+  ]) {
+    const txt = visibleText(st)
+    const hit = txt.match(badPunct)
+    assert.equal(hit, null, `意外标点: ${hit?.[0]} in ${txt}`)
+  }
+})
+
+function expandTree(node) {
+  if (node === null || node === undefined || typeof node !== 'object') return node
+  if (Array.isArray(node)) return node.map(expandTree)
+  if (typeof node.type === 'function') return expandTree(node.type({ ...node.props, children: node.children }))
+  return { ...node, children: (node.children || []).map(expandTree) }
+}
+
+test('提供真实头像或像素精灵时正确渲染对应视图', () => {
+  const withImg = load({
+    status: 'up',
+    info: info({ profile: { ...info().profile, style_id: 0, avatar_src: '/assets/avatars/shiba.png' } }),
+  })
+  const treeImg = JSON.stringify(expandTree(withImg.registered.find((r) => r.opts.name === 'main').comp()))
+  assert.ok(treeImg.includes('http://127.0.0.1:8797/assets/avatars/shiba.png'))
+
+  const withPx = load({
+    status: 'up',
+    info: info({ profile: { ...info().profile, style_id: 3, pixel_preset: 1, avatar_src: null } }),
+  })
+  const treePx = JSON.stringify(expandTree(withPx.registered.find((r) => r.opts.name === 'main').comp()))
+  assert.ok(treePx.includes('工牌上的像素精灵'))
 })

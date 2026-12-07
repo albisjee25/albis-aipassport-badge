@@ -1,245 +1,131 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="daylight" data-lead="lagoon">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>赛博工牌</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/tokens.css">
+<script>
+(() => {
+  const q = new URLSearchParams(location.search).get('theme');
+  let s = null;
+  try { s = localStorage.getItem('cyber-badge.theme'); } catch {}
+  const d = matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = (q === 'twilight' || q === 'daylight') ? q : (s === 'twilight' || s === 'daylight' ? s : (d ? 'twilight' : 'daylight'));
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
-  :root {
-    --surface: #eef3f7;
-    --surface-raised: #f8fafc;
-    --surface-sunken: #e1e9f0;
-    --glass-lagoon: #d4eefa;
-    --glass-olive: #dcefd8;
-    --glass-apricot: #ffe3d3;
-    --rim-lagoon: #84c5e6;
-    --rim-olive: #8eca86;
-    --rim-apricot: #f5a987;
-    --block-lagoon: #45b2e8;
-    --block-olive: #74b868;
-    --block-apricot: #ff8b60;
-    --ink: #16202a;
-    --ink-muted: #465464;
-    --border: #64768a;
-    --line: #cfdce8;
-    --accent-lagoon: #0b6e99;
-    --on-accent-lagoon: #ffffff;
-    --accent-olive: #2f7336;
-    --on-accent-olive: #ffffff;
-    --danger: #dc2626;
-    --on-danger: #ffffff;
-    --shadow-debossed: inset 0 1px 2px rgba(22,32,42,0.10), 0 1px 0 rgba(255,255,255,0.85);
-    --shadow-input: inset 0 1px 2px rgba(22,32,42,0.05);
-    --shadow-card: inset 0 1.5px 0 rgba(255,255,255,0.88), 0 1px 3px rgba(22,32,42,0.06), 0 8px 20px rgba(22,32,42,0.05);
-    --shadow-key-rest: inset 0 1.5px 0 rgba(255,255,255,0.42), 0 3px 0 rgba(22,32,42,0.20), 0 6px 14px rgba(22,32,42,0.10);
-    --shadow-key-pressed: inset 0 2px 4px rgba(22,32,42,0.24), 0 1px 0 rgba(22,32,42,0.12);
-    --focus-ring: 0 0 0 2px #f8fafc, 0 0 0 4.5px #0b6e99;
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-6: 24px;
-    --space-8: 32px;
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 20px;
-    --radius-pill: 999px;
-    --dur-press: 90ms;
-    --dur-focus: 160ms;
-    --dur-spring: 280ms;
-    --ease-press: cubic-bezier(0.2, 0, 0, 1);
-    --ease-ns2-spring: cubic-bezier(0.22, 1.32, 0.36, 1);
-    --font-display: "Bricolage Grotesque", "PingFang SC", "Noto Sans SC", sans-serif;
-    --font-sans: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
-  }
-
   *, *::before, *::after { box-sizing: border-box; }
   html, body {
     margin: 0;
-    height: 100%;
+    min-height: 100%;
     background: var(--surface);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 15px;
-    line-height: 24px;
+    line-height: 1.6;
+    text-align: left;
     -webkit-font-smoothing: antialiased;
   }
-  body { display: flex; flex-direction: column; overflow: hidden; }
   button, input, select { font: inherit; color: inherit; }
 
-  /* Topbar: crisp lifted white header */
+  /* Z2 Floating Liquid Glass Topbar */
+  .topbar-shell {
+    position: sticky;
+    top: var(--space-4);
+    z-index: 40;
+    max-width: 1360px;
+    margin: var(--space-4) auto 0;
+    padding: 0 var(--space-6);
+  }
   .topbar {
-    height: 68px;
-    padding: 0 var(--space-8);
-    background: var(--surface-raised);
-    border-bottom: 1px solid var(--line);
     display: flex;
     align-items: center;
-    gap: var(--space-6);
-    flex-shrink: 0;
+    gap: var(--space-4);
+    min-height: 60px;
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+    flex-wrap: wrap;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     font-family: var(--font-display);
-    font-size: 19px;
-    line-height: 24px;
+    font-size: 18px;
+    line-height: 1.2;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     color: var(--ink);
     white-space: nowrap;
   }
-  .brand-ico {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: var(--glass-lagoon);
-    border: 1px solid var(--rim-lagoon);
-    color: var(--accent-lagoon);
+  .topbar .mm-seg__btn {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .spacer { flex: 1; min-width: var(--space-2); }
+  .topbar-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: var(--shadow-card);
-  }
-
-  /* Strict fit-content SegmentedSwitch (V6 Rule 03) */
-  .tabs, .pv-switch, .seg {
-    display: inline-flex;
-    width: fit-content;
-    max-width: 100%;
+    gap: var(--space-3);
     flex-wrap: wrap;
-    gap: 3px;
-    padding: 3px;
-    border-radius: var(--radius-md);
-    background: var(--surface-sunken);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-debossed);
   }
-  .tab, .pv-switch button, .seg button {
-    appearance: none;
-    height: 32px;
-    padding: 0 14px;
-    border-radius: var(--radius-sm);
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--ink-muted);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: transform var(--dur-spring) var(--ease-ns2-spring), box-shadow var(--dur-focus) var(--ease-ns2-spring), background-color var(--dur-focus) var(--ease-press), color var(--dur-focus) var(--ease-press);
+  .topbar-sep {
+    width: 1px;
+    height: 22px;
+    background: var(--line);
+    flex-shrink: 0;
   }
-  .tab:hover, .pv-switch button:hover, .seg button:hover { color: var(--ink); }
-  .tab.on, .pv-switch button.on, .seg button.on, .seg button.on-lime {
-    background: #ffffff;
-    color: var(--ink);
-    border-color: color-mix(in srgb, var(--line) 85%, var(--border));
-    box-shadow: 0 1px 2px rgba(22,32,42,0.08), 0 2px 4px rgba(22,32,42,0.04);
-  }
-  .tab:focus-visible, .pv-switch button:focus-visible, .seg button:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
+  .sync-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
   }
 
-  .spacer { flex: 1; }
-
-  /* Companion macaron pairing alert bar */
+  /* Companion pairing alert pill */
   .pair-bar {
     display: none;
     align-items: center;
-    gap: 10px;
-    padding: 5px 10px 5px 14px;
-    border-radius: var(--radius-md);
-    background: var(--glass-apricot);
+    gap: var(--space-2);
+    padding: 4px 6px 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--tint-apricot);
     border: 1px solid var(--rim-apricot);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 700;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
-  .pair-bar.show { display: flex; }
-
-  /* Tactile 3px-lip Buttons (V6 Rule 02) */
-  .sync-btn, .btn-primary, .btn-ghost, .pair-btn, .pair-deny {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    height: 40px;
-    padding: 0 18px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--line);
-    font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    background: linear-gradient(180deg, #ffffff 0%, var(--surface-raised) 100%);
-    box-shadow: var(--shadow-key-rest);
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: transform var(--dur-press) var(--ease-press), box-shadow var(--dur-focus) var(--ease-ns2-spring), filter var(--dur-press) var(--ease-press);
-  }
-  .sync-btn:hover, .btn-primary:hover, .btn-ghost:hover, .pair-btn:hover { transform: translateY(-1px); }
-  .sync-btn:active, .btn-primary:active, .btn-ghost:active, .pair-btn:active {
-    transform: translateY(2px);
-    box-shadow: var(--shadow-key-pressed);
-    filter: brightness(0.95);
-  }
-  .sync-btn:focus-visible, .btn-primary:focus-visible, .btn-ghost:focus-visible, .pair-btn:focus-visible, .pair-deny:focus-visible {
-    outline: none;
-    box-shadow: var(--shadow-key-rest), var(--focus-ring);
-  }
-  .sync-btn, .btn-primary {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent-lagoon) 88%, #ffffff) 0%, var(--accent-lagoon) 100%);
-    color: var(--on-accent-lagoon);
-    border-color: color-mix(in srgb, var(--accent-lagoon) 78%, var(--ink));
-  }
-  .sync-btn:disabled {
-    background: var(--surface-sunken);
-    color: var(--ink-muted);
-    border-color: var(--line);
-    box-shadow: none;
-    cursor: wait;
-    transform: none;
-  }
-  .pair-btn {
-    height: 30px;
+  .pair-bar.show { display: inline-flex; }
+  .mm-btn--sm {
+    height: 32px;
     padding: 0 12px;
     border-radius: var(--radius-sm);
-    font-size: 13px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent-olive) 88%, #ffffff) 0%, var(--accent-olive) 100%);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .pair-approve {
+    background: var(--accent-olive);
+    border-color: var(--accent-olive);
     color: var(--on-accent-olive);
-    border-color: color-mix(in srgb, var(--accent-olive) 78%, var(--ink));
   }
-  .pair-deny {
-    height: 30px;
-    padding: 0 10px;
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    background: transparent;
-    border-color: color-mix(in srgb, var(--border) 45%, var(--line));
-    box-shadow: none;
-    color: var(--ink-muted);
+  .pair-approve:hover {
+    filter: brightness(1.06);
+    background: var(--accent-olive);
   }
-  .pair-deny:hover { background: #ffffff; color: var(--ink); transform: none; }
 
   .sync-state {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 700;
     color: var(--ink-muted);
     white-space: nowrap;
   }
@@ -248,50 +134,67 @@
     width: 8px;
     height: 8px;
     border-radius: var(--radius-pill);
-    background: var(--block-olive);
+    background: var(--vivid-olive);
     flex-shrink: 0;
   }
-  .sync-state.dirty { color: var(--accent-lagoon); }
-  .sync-state.dirty::before { background: var(--block-lagoon); }
+  .sync-state.dirty { color: var(--accent-lead); }
+  .sync-state.dirty::before { background: var(--vivid-lead); }
 
-  /* Workspace Grid */
+  .theme-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform var(--dur-press) var(--ease-press),
+      background-color var(--dur-fast) var(--ease-press),
+      border-color var(--dur-fast) var(--ease-press);
+  }
+  .theme-btn:hover { background: var(--surface-sunken); }
+  .theme-btn:active { transform: scale(0.97); }
+  .theme-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  /* Two-Column Workspace */
   .workspace {
-    flex: 1;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-6) var(--space-12);
     display: grid;
     grid-template-columns: 384px minmax(0, 1fr);
-    gap: var(--space-6);
-    padding: var(--space-6) var(--space-8) var(--space-8);
-    overflow: hidden;
-    max-width: 1380px;
-    width: 100%;
-    margin: 0 auto;
+    gap: var(--space-5);
+    align-items: start;
   }
 
-  /* Left: Independent Sunken Hardware Stage (V6 Rule 05) */
+  /* Left: Sticky Flat Hardware Stage */
   .preview-col {
-    padding: var(--space-6);
-    border-radius: var(--radius-lg);
+    position: sticky;
+    top: 96px;
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
     background: var(--surface-sunken);
-    border: 1px solid color-mix(in srgb, var(--border) 32%, var(--line));
-    box-shadow: var(--shadow-debossed);
+    border: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--space-4);
-    align-self: start;
   }
   .shell {
     width: 324px;
     padding: 18px 18px 20px;
     border-radius: 38px;
-    background: linear-gradient(165deg, #ffffff 0%, #eaf0f5 55%, #dce5ee 100%);
-    border: 1.5px solid #b8c7d6;
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -3px 6px rgba(22, 32, 42, 0.08),
-      0 18px 36px -14px rgba(22, 32, 42, 0.22),
-      0 4px 10px rgba(22, 32, 42, 0.08);
+    background: var(--surface-raised);
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow-flat-hover);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -300,9 +203,8 @@
     width: 58px;
     height: 10px;
     border-radius: var(--radius-pill);
-    background: #c7d4e0;
-    border: 1px solid #9eb1c4;
-    box-shadow: inset 0 2px 3px rgba(22, 32, 42, 0.25);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
     margin-bottom: 14px;
   }
   .screen-wrap {
@@ -310,8 +212,8 @@
     height: 384px;
     border-radius: 34px;
     overflow: hidden;
-    background: #141a24;
-    box-shadow: 0 0 0 3px #232d3b, inset 0 0 0 1px rgba(255,255,255,0.12);
+    background: rgb(20, 26, 36);
+    box-shadow: 0 0 0 3px rgb(35, 45, 59);
   }
   .screen {
     width: 240px;
@@ -323,36 +225,13 @@
     overflow: hidden;
     font-family: "PingFang SC", "Hiragino Sans GB", "Heiti SC", sans-serif;
   }
-  .stage-cap {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    color: var(--ink-muted);
-    font-variant-numeric: tabular-nums;
-  }
 
   /* Right Editor Column */
   .editor-col {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    overflow-y: auto;
-    padding: 0 4px var(--space-6) 0;
+    gap: var(--space-5);
     min-width: 0;
-  }
-  .card {
-    padding: 20px 24px;
-    border-radius: var(--radius-lg);
-    background: var(--surface-raised);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-card);
-    flex-shrink: 0;
-  }
-  .card--compact { padding: 16px 24px; }
-  /* ONE Lead Macaron Tint per screen (V6 Rule 01) */
-  .card--lead {
-    background: var(--glass-lagoon);
-    border-color: var(--rim-lagoon);
   }
   .card-head {
     display: flex;
@@ -362,52 +241,58 @@
     gap: var(--space-3);
     flex-wrap: wrap;
   }
-  .card-head h2 {
-    margin: 0;
-    font-size: 20px;
-    line-height: 28px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-    white-space: nowrap;
-    flex-shrink: 0;
+  .card-head--tight { margin-bottom: 0; }
+  .card-head-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    flex-wrap: wrap;
   }
-  .card-meta {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
-    color: var(--ink-muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  .card--compact {
+    padding: var(--space-4) var(--space-5);
+  }
+  .sound-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
   }
 
   /* Style 5-up grid */
-  .style-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
   .style-btn {
     appearance: none;
-    padding: 11px 11px 10px;
+    padding: 12px;
     border-radius: var(--radius-md);
-    border: 1px solid color-mix(in srgb, var(--rim-lagoon) 70%, var(--line));
-    background: #ffffff;
-    box-shadow: 0 1px 2px rgba(22,32,42,0.05);
+    border: 1px solid var(--rim-lead);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-flat);
     cursor: pointer;
     text-align: left;
     display: flex;
     flex-direction: column;
     gap: 9px;
-    transition: transform var(--dur-focus) var(--ease-ns2-spring), border-color var(--dur-focus) var(--ease-press), box-shadow var(--dur-focus) var(--ease-press);
+    transition: transform var(--dur-fast) var(--ease-smooth),
+      border-color var(--dur-fast) var(--ease-press),
+      box-shadow var(--dur-fast) var(--ease-smooth);
   }
-  .style-btn:hover { transform: translateY(-2px); }
+  .style-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-flat-hover);
+  }
+  .style-btn:active { transform: scale(0.97); }
   .style-btn.on {
-    border: 2px solid var(--accent-lagoon);
-    padding: 10px 10px 9px;
-    box-shadow: 0 4px 12px rgba(11,110,153,0.14);
+    border-color: var(--accent-lead);
+    box-shadow: 0 0 0 1px var(--accent-lead), var(--shadow-flat);
   }
   .style-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   .style-thumb {
     height: 28px;
-    border-radius: 7px;
-    border: 1px solid rgba(22,32,42,0.10);
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--line);
     padding: 4px 7px;
     display: flex;
     align-items: center;
@@ -415,7 +300,7 @@
   }
   .style-name {
     font-size: 13px;
-    line-height: 18px;
+    line-height: 1.35;
     font-weight: 700;
     color: var(--ink);
     white-space: nowrap;
@@ -428,78 +313,153 @@
     border-top: 1px solid var(--line);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     flex-wrap: wrap;
   }
-  .card--lead .pal-row {
-    border-top-color: color-mix(in srgb, var(--rim-lagoon) 55%, transparent);
+  .mm-card--lead .pal-row {
+    border-top-color: var(--rim-lead);
   }
   .pal-lbl {
     font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
+    line-height: 1.35;
+    font-weight: 700;
     color: var(--ink-muted);
-    margin-right: 4px;
+    margin-right: var(--space-1);
   }
   .pal-btn, .chip {
     appearance: none;
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    height: 34px;
+    height: 36px;
     padding: 0 13px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--line);
-    background: #ffffff;
+    background: var(--surface-raised);
     color: var(--ink);
     font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
+    line-height: 1.3;
+    font-weight: 700;
     cursor: pointer;
-    transition: transform var(--dur-press) var(--ease-press), border-color var(--dur-focus) var(--ease-press), background-color var(--dur-focus) var(--ease-press);
+    transition: transform var(--dur-press) var(--ease-press),
+      border-color var(--dur-fast) var(--ease-press),
+      background-color var(--dur-fast) var(--ease-press);
   }
   .pal-btn:hover, .chip:hover { border-color: var(--border); }
-  .pal-btn:active, .chip:active { transform: translateY(1px); }
+  .pal-btn:active, .chip:active { transform: scale(0.97); }
   .pal-btn.on, .chip.on {
-    border: 2px solid var(--accent-lagoon);
-    padding: 0 12px;
-    background: var(--glass-lagoon);
+    border-color: var(--accent-lead);
+    box-shadow: 0 0 0 1px var(--accent-lead);
+    background: var(--tint-lead);
     color: var(--ink);
   }
-  .card--lead .pal-btn.on { background: #ffffff; }
+  .mm-card--lead .pal-btn.on { background: var(--surface-raised); }
   .pal-btn:focus-visible, .chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   .swatch, .chip-dot {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    border: 1px solid rgba(22,32,42,0.22);
+    border: 1px solid var(--border);
     flex-shrink: 0;
+  }
+  .btn-inline {
+    appearance: none;
+    height: 32px;
+    padding: 0 12px;
+    margin-left: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-press),
+      color var(--dur-fast) var(--ease-press),
+      transform var(--dur-press) var(--ease-press);
+  }
+  .btn-inline:hover { border-color: var(--accent-lead); color: var(--accent-lead); }
+  .btn-inline:active { transform: scale(0.97); }
+  .btn-inline:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  .status-edit-box {
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .status-edit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .status-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .status-edit-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    transition: border-color var(--dur-fast) var(--ease-press),
+      box-shadow var(--dur-fast) var(--ease-press);
+  }
+  .status-edit-item:focus-within {
+    border-color: var(--accent-lead);
+    box-shadow: 0 0 0 1.5px var(--accent-lead);
+  }
+  .status-edit-item input {
+    border: 0;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
   }
 
   /* Avatar grid */
-  .av-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
-  .px-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .av-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-3); }
+  .px-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); }
   .av-btn {
     appearance: none;
-    padding: 7px 6px 8px;
+    padding: 8px 6px 9px;
     border-radius: var(--radius-md);
     border: 1px solid var(--line);
-    background: #ffffff;
+    background: var(--surface-raised);
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    transition: transform var(--dur-focus) var(--ease-ns2-spring), border-color var(--dur-focus) var(--ease-press), background-color var(--dur-focus) var(--ease-press);
+    transition: transform var(--dur-fast) var(--ease-smooth),
+      border-color var(--dur-fast) var(--ease-press),
+      background-color var(--dur-fast) var(--ease-press);
   }
   .av-btn:hover { transform: translateY(-2px); border-color: var(--border); }
+  .av-btn:active { transform: scale(0.97); }
   .av-btn.on {
-    border: 2px solid var(--accent-lagoon);
-    padding: 6px 5px 7px;
-    background: var(--glass-lagoon);
+    border-color: var(--accent-lead);
+    box-shadow: 0 0 0 1px var(--accent-lead);
+    background: var(--tint-lead);
   }
   .av-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   .av-stage {
+    position: relative;
     width: 100%;
     height: 74px;
     border-radius: var(--radius-sm);
@@ -509,11 +469,33 @@
     justify-content: center;
     overflow: hidden;
   }
+  .av-stage--px {
+    align-items: center;
+    background-color: rgb(52, 92, 168);
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 8px 8px;
+    image-rendering: pixelated;
+  }
+  .av-stage--crt::after,
+  .upload-prev--crt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.36) 0px,
+      rgba(0, 0, 0, 0.36) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
   .av-stage img { width: 68px; height: 68px; object-fit: contain; display: block; }
   .av-name {
     font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
+    line-height: 1.35;
+    font-weight: 700;
     color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
@@ -524,40 +506,55 @@
   /* Custom Upload Row */
   .upload-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
   .upload-prev {
+    position: relative;
     height: 104px;
     border-radius: var(--radius-md);
     border: 1px solid var(--line);
-    background: repeating-conic-gradient(#e6eef5 0 25%, #f8fafc 0 50%) 0 0 / 12px 12px;
+    background: repeating-conic-gradient(var(--surface-sunken) 0 25%, var(--surface-raised) 0 50%) 0 0 / 12px 12px;
     display: flex;
     align-items: flex-end;
     justify-content: center;
     overflow: hidden;
   }
+  .upload-prev--px {
+    background-color: rgb(52, 92, 168);
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 8px 8px;
+    image-rendering: pixelated;
+  }
   .upload-prev img { width: 88px; height: 88px; object-fit: contain; display: block; }
   .dropzone {
     border-radius: var(--radius-md);
     border: 1.5px dashed var(--border);
-    background: #ffffff;
-    padding: 0 var(--space-6);
+    background: var(--surface-raised);
+    padding: 0 var(--space-5);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
     cursor: pointer;
-    transition: border-color var(--dur-focus) var(--ease-press), background-color var(--dur-focus) var(--ease-press);
+    transition: border-color var(--dur-fast) var(--ease-press),
+      background-color var(--dur-fast) var(--ease-press);
   }
-  .dropzone.drag { border-color: var(--accent-lagoon); background: var(--glass-lagoon); }
-  .drop-text { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink-muted); }
+  .dropzone.drag { border-color: var(--accent-lead); background: var(--tint-lead); }
+  .drop-text { font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--ink-muted); }
 
-  /* Form grid: Pure White Crisp Inputs (V6 Rule 02) */
-  .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .field.span2 { grid-column: span 2; }
-  .field.span3 { grid-column: span 3; }
+  /* Form rows: honest physical widths matching character limits */
+  .form-rows { display: flex; flex-direction: column; gap: var(--space-3); }
+  .form-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
+  .field--name { width: 136px; }
+  .field--handle { width: 156px; }
+  .field--title { width: 168px; }
+  .field--mbti { width: 124px; }
+  .field--tagline { width: 268px; }
+  .field--emp { width: 124px; }
+  .field--passtag { width: 184px; }
   .field label {
     font-size: 13px;
-    line-height: 18px;
-    font-weight: 600;
+    line-height: 1.4;
+    font-weight: 700;
     color: var(--ink);
     display: flex;
     align-items: baseline;
@@ -565,88 +562,173 @@
     gap: 6px;
   }
   .field label span {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 600;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
   }
-  .field input, .field select, .qr-row select, .qr-row input, .memo-add-bar input {
+
+  /* Z1 Pure Flat Custom Select (.mm-sel) */
+  .mm-sel { position: relative; width: 100%; }
+  .mm-sel__btn {
     appearance: none;
-    height: 40px;
-    padding: 0 12px;
-    border-radius: var(--radius-sm);
-    border: 1px solid color-mix(in srgb, var(--border) 62%, var(--line));
-    background: #ffffff;
-    color: var(--ink);
-    font-size: 15px;
-    line-height: 24px;
-    font-weight: 500;
-    box-shadow: var(--shadow-input);
-    outline: none;
     width: 100%;
-    transition: border-color var(--dur-focus) var(--ease-press), box-shadow var(--dur-focus) var(--ease-press);
+    height: 40px;
+    padding: 0 10px 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color var(--dur-fast) var(--ease-press),
+      box-shadow var(--dur-fast) var(--ease-press),
+      background-color var(--dur-fast) var(--ease-press);
   }
-  .field select, .qr-row select {
-    -webkit-appearance: auto;
-    appearance: auto;
-    padding: 0 10px;
+  .mm-sel__btn:hover { background: var(--surface-sunken); }
+  .mm-sel__btn[aria-expanded="true"] {
+    border-color: var(--accent-lead);
+    box-shadow: 0 0 0 1.5px var(--accent-lead);
   }
-  .field input::placeholder, .qr-row input::placeholder, .memo-add-bar input::placeholder {
+  .mm-sel__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .mm-sel__btn--sm {
+    height: 36px;
+    padding: 0 8px 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mm-sel__val {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mm-sel__chev {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
     color: var(--ink-muted);
-    opacity: 0.72;
+    transition: transform var(--dur-fast) var(--ease-smooth);
   }
-  .field input:hover, .field select:hover, .qr-row select:hover, .qr-row input:hover, .memo-add-bar input:hover {
-    border-color: var(--border);
+  .mm-sel__btn[aria-expanded="true"] .mm-sel__chev { transform: rotate(180deg); color: var(--accent-lead); }
+  .mm-sel__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 50;
+    min-width: 100%;
+    padding: 6px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-flat-hover);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
-  .field input:focus, .field select:focus, .qr-row select:focus, .qr-row input:focus, .memo-add-bar input:focus {
-    border-color: var(--accent-lagoon);
-    box-shadow: 0 0 0 1.5px var(--accent-lagoon);
+  .mm-sel__menu--right { left: auto; right: 0; }
+  .mm-sel__menu--up { top: auto; bottom: calc(100% + 6px); }
+  .mm-sel__menu--grid {
+    width: 248px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
   }
+  .mm-sel__opt {
+    appearance: none;
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-press),
+      color var(--dur-fast) var(--ease-press);
+  }
+  .mm-sel__opt:hover { background: var(--surface-sunken); }
+  .mm-sel__opt:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .mm-sel__opt.is-selected {
+    background: var(--tint-lead);
+    color: var(--accent-lead);
+    font-weight: 700;
+  }
+  .mm-sel__opt--full {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .mm-sel__opt--code {
+    justify-content: center;
+    padding: 0 4px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .mm-sel__chk { font-size: 12px; font-weight: 800; }
 
   /* QR & Memo rows */
   .qr-list, .memo-list { display: flex; flex-direction: column; gap: 10px; }
   .qr-row {
     padding: 10px 12px;
     border-radius: var(--radius-md);
-    border: 1px solid color-mix(in srgb, var(--rim-lagoon) 75%, var(--line));
-    background: #ffffff;
+    border: 1px solid var(--rim-lead);
+    background: var(--surface-raised);
     display: flex;
     align-items: center;
     gap: 10px;
     cursor: pointer;
-    transition: border-color var(--dur-focus) var(--ease-press), box-shadow var(--dur-focus) var(--ease-press);
+    transition: border-color var(--dur-fast) var(--ease-press),
+      box-shadow var(--dur-fast) var(--ease-press);
   }
   .qr-row.on {
-    border: 2px solid var(--accent-lagoon);
-    padding: 9px 11px;
-    box-shadow: 0 4px 12px rgba(11,110,153,0.12);
+    border-color: var(--accent-lead);
+    box-shadow: 0 0 0 1px var(--accent-lead), var(--shadow-flat);
   }
   .qr-badge {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: var(--radius-sm);
-    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     overflow: hidden;
   }
-  .qr-row select { height: 36px; width: 108px; flex-shrink: 0; font-size: 13px; padding: 0 8px; }
-  .qr-row input { height: 36px; width: 156px; flex: 0 0 156px; font-size: 13.5px; padding: 0 10px; }
+  .qr-sel-wrap { width: 112px; flex-shrink: 0; }
+  .qr-row input { height: 36px; width: 156px; flex: 0 0 156px; font-size: 14px; padding: 0 10px; }
   .qr-url {
     flex: 1;
     min-width: 0;
-    font-size: 12.5px;
-    line-height: 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
     font-weight: 500;
     color: var(--ink-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .qr-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .qr-actions { display: flex; align-items: center; gap: 10px; margin-top: var(--space-3); flex-wrap: wrap; }
 
   .qr-del, .memo-del, .memo-mv {
     appearance: none;
@@ -663,37 +745,56 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: color var(--dur-focus) var(--ease-press), background-color var(--dur-focus) var(--ease-press);
+    transition: color var(--dur-fast) var(--ease-press),
+      background-color var(--dur-fast) var(--ease-press);
   }
-  .memo-mv:hover { background: var(--surface); color: var(--ink); }
-  .qr-del:hover, .memo-del:hover { background: #fee2e2; color: var(--danger); }
+  .memo-mv:hover { background: var(--surface-sunken); color: var(--ink); }
+  .qr-del:hover, .memo-del:hover { background: var(--danger-tint); color: var(--danger); }
   .qr-del:focus-visible, .memo-del:focus-visible, .memo-mv:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
-  .memo-add-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .memo-add-bar input { flex: 1; min-width: 0; }
+  .memo-add-bar { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-3); }
+  .memo-add-bar input { flex: 0 1 460px; min-width: 0; max-width: 100%; }
+  .memo-meta-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .memo-star-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
+  .memo-star-ico {
+    color: var(--accent-citrine);
+    flex-shrink: 0;
+    display: block;
+  }
   .memo-row {
     min-height: 48px;
     padding: 6px 12px;
     border-radius: var(--radius-md);
-    background: #ffffff;
+    background: var(--surface-raised);
     border: 1px solid var(--line);
     display: flex;
     align-items: center;
     gap: 10px;
-    transition: border-color var(--dur-focus) var(--ease-press), background-color var(--dur-focus) var(--ease-press);
+    transition: border-color var(--dur-fast) var(--ease-press),
+      background-color var(--dur-fast) var(--ease-press);
   }
   .memo-row.focus {
-    border-color: var(--rim-lagoon);
-    background: color-mix(in srgb, var(--glass-lagoon) 35%, #ffffff);
+    border-color: var(--rim-lead);
+    background: var(--tint-lead);
   }
   .memo-chk {
     appearance: none;
     width: 20px;
     height: 20px;
-    border-radius: 6px;
+    border-radius: var(--radius-xs);
     border: 1.5px solid var(--border);
-    background: #ffffff;
-    color: #ffffff;
+    background: var(--surface-raised);
+    color: var(--on-accent-olive);
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
@@ -702,7 +803,8 @@
     justify-content: center;
     flex-shrink: 0;
     padding: 0;
-    transition: background-color var(--dur-focus) var(--ease-press), border-color var(--dur-focus) var(--ease-press);
+    transition: background-color var(--dur-fast) var(--ease-press),
+      border-color var(--dur-fast) var(--ease-press);
   }
   .memo-chk.done { border-color: var(--accent-olive); background: var(--accent-olive); }
   .memo-chk:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -710,7 +812,7 @@
     flex: 1;
     min-width: 0;
     font-size: 15px;
-    line-height: 22px;
+    line-height: 1.45;
     font-weight: 500;
     color: var(--ink);
     white-space: nowrap;
@@ -725,7 +827,7 @@
     border-radius: var(--radius-sm);
     border: 0;
     background: transparent;
-    color: #94a3b8;
+    color: var(--ink-muted);
     font-size: 16px;
     cursor: pointer;
     display: inline-flex;
@@ -733,99 +835,132 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .memo-star:hover { background: var(--surface); }
-  .memo-star.on { color: #d97706; }
-  .memo-star.full { color: #cbd5e1; cursor: not-allowed; }
+  .memo-star:hover { background: var(--surface-sunken); }
+  .memo-star.on { color: var(--accent-citrine); }
+  .memo-star.full { color: var(--line); cursor: not-allowed; }
   .memo-star:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
   /* Toast */
   .toast {
     position: fixed;
-    right: 24px;
-    bottom: 24px;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    z-index: 60;
     padding: 11px 18px;
     border-radius: var(--radius-md);
-    background: var(--glass-olive);
+    background: var(--tint-olive);
     border: 1px solid var(--rim-olive);
     color: var(--ink);
     font-size: 14px;
     font-weight: 700;
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-flat-hover);
     opacity: 0;
     transform: translateY(6px);
     pointer-events: none;
-    transition: opacity var(--dur-focus) var(--ease-press), transform var(--dur-focus) var(--ease-ns2-spring);
+    transition: opacity var(--dur-fast) var(--ease-press),
+      transform var(--dur-fast) var(--ease-smooth);
   }
   .toast.show { opacity: 1; transform: translateY(0); }
-  .toast.err { background: #fef2f2; border-color: var(--danger); color: var(--danger); }
+  .toast.err { background: var(--danger-tint); border-color: var(--danger-rim); color: var(--danger); }
   .hidden { display: none !important; }
 
   @media (max-width: 1024px) {
-    body { overflow: auto; }
-    .topbar { padding: 12px 16px; height: auto; flex-wrap: wrap; gap: 12px; }
-    .workspace { grid-template-columns: 1fr; padding: 16px; overflow: visible; }
-    .editor-col { overflow: visible; padding-right: 0; }
+    .topbar-shell { padding: 0 var(--space-4); }
+    .workspace { grid-template-columns: 1fr; padding: var(--space-4) var(--space-4) var(--space-10); }
+    .preview-col { position: static; }
     .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .av-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .px-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .field.span3 { grid-column: span 2; }
+    .status-edit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @media (max-width: 560px) {
-    .workspace { padding: 12px; gap: 14px; }
-    .preview-col { padding: 14px 10px; width: 100%; min-width: 0; }
+  @media (max-width: 640px) {
+    .topbar-shell { top: var(--space-2); margin-top: var(--space-2); padding: 0 var(--space-3); }
+    .topbar { border-radius: var(--radius-xl); padding: var(--space-2) var(--space-3); gap: var(--space-2); }
+    .topbar-sep { display: none; }
+    .workspace { padding: var(--space-3) var(--space-3) var(--space-10); gap: var(--space-3); }
+    .preview-col { padding: var(--space-4) var(--space-3); width: 100%; min-width: 0; }
     .shell { width: 312px; max-width: 100%; padding: 14px 12px 16px; border-radius: 34px; }
-    .card { padding: 16px; min-width: 0; }
+    .mm-card { padding: var(--space-4); min-width: 0; }
+    .field--name, .field--handle, .field--title, .field--mbti, .field--emp, .field--passtag { width: calc(50% - 6px); }
+    .field--tagline { width: 100%; }
+    .status-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .qr-row { flex-wrap: wrap; }
     .qr-row input { flex: 1 1 120px; width: auto; }
-    .qr-url { flex-basis: 100%; padding-left: 40px; }
+    .qr-url { flex-basis: 100%; padding-left: 42px; }
     .av-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .upload-row { grid-template-columns: 1fr; }
     .dropzone { padding: 14px; flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tab, .pv-switch button, .seg button, .sync-btn, .btn-primary, .btn-ghost, .pair-btn, .style-btn, .pal-btn, .chip, .av-btn, .toast {
+    .mm-btn, .theme-btn, .style-btn, .pal-btn, .chip, .av-btn, .mm-seg__btn, .mm-switch, .mm-switch__knob, .mm-sel__btn, .mm-sel__chev, .mm-sel__opt, .toast {
       transition: none;
     }
-    .sync-btn:hover, .sync-btn:active, .btn-primary:hover, .btn-primary:active, .btn-ghost:hover, .btn-ghost:active, .style-btn:hover, .av-btn:hover {
+    .style-btn:hover, .av-btn:hover, .mm-btn:active, .theme-btn:active, .style-btn:active, .pal-btn:active, .chip:active, .av-btn:active {
       transform: none;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .mm-glass,
+    .mm-glass.has-lens {
+      background: var(--glass-bg-solid);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-color: var(--line);
     }
   }
 </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-ico" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="5" y="5" width="14" height="16" rx="3"></rect>
-          <path d="M10 3h4v3h-4z"></path>
-          <rect x="8.5" y="9" width="4" height="4" rx="0.8"></rect>
-          <path d="M8.5 16.5h7"></path>
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="mm-liquid-lens" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feImage id="mm-lens-map" result="map" width="100%" height="100%" preserveAspectRatio="none" href="" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="topbar-shell">
+    <div class="mm-glass topbar">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="9" fill="var(--tint-lead)" />
+          <rect x="7" y="7" width="14" height="16" rx="4" fill="var(--vivid-lead)" />
+          <rect x="11" y="4" width="6" height="4" rx="2" fill="var(--accent-lead)" />
+          <circle cx="14" cy="14" r="3" fill="var(--on-accent-lead)" />
+          <rect x="10.5" y="18.5" width="7" height="2" rx="1" fill="var(--accent-lead)" />
         </svg>
+        <span>赛博工牌</span>
       </div>
-      <span>赛博工牌</span>
+      <nav class="mm-seg" aria-label="主功能切换">
+        <button type="button" class="mm-seg__btn tab is-active" data-tab="badge">工牌</button>
+        <button type="button" class="mm-seg__btn tab" data-tab="sub">名片与便签</button>
+      </nav>
+      <div class="spacer"></div>
+      <div class="topbar-actions">
+        <div id="pairBar" class="pair-bar">
+          <span id="pairText"></span>
+          <button type="button" id="pairApprove" class="mm-btn mm-btn--sm pair-approve">允许配对</button>
+          <button type="button" id="pairDeny" class="mm-btn mm-btn--sm mm-btn--ghost">忽略</button>
+        </div>
+        <button type="button" id="themeToggle" class="theme-btn" aria-label="切换浅色或深色模式">
+          <span id="themeIcon" aria-hidden="true">☀</span>
+          <span id="themeText">浅色</span>
+        </button>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <div class="sync-group">
+          <span id="syncState" class="sync-state">已同步</span>
+          <button type="button" id="syncBtn" class="mm-btn mm-btn--primary">同步到工牌</button>
+        </div>
+      </div>
     </div>
-    <nav class="tabs" aria-label="主功能切换">
-      <button type="button" class="tab on" data-tab="badge">工牌</button>
-      <button type="button" class="tab" data-tab="sub">名片与便签</button>
-    </nav>
-    <div class="spacer"></div>
-    <div id="pairBar" class="pair-bar">
-      <span id="pairText"></span>
-      <button type="button" id="pairApprove" class="pair-btn">允许配对</button>
-      <button type="button" id="pairDeny" class="pair-deny">忽略</button>
-    </div>
-    <span id="syncState" class="sync-state">已同步</span>
-    <button type="button" id="syncBtn" class="sync-btn">同步到工牌</button>
   </header>
 
   <main class="workspace">
-    <!-- Left: independent sunken hardware preview stage -->
     <aside class="preview-col" aria-label="1:1 实时硬件预览">
-      <div id="pvSwitch" class="pv-switch hidden" role="tablist" aria-label="副页预览切换">
-        <button type="button" class="on" data-pv="qr">名片码</button>
-        <button type="button" data-pv="memo">便签</button>
+      <div id="pvSwitch" class="mm-seg hidden" role="tablist" aria-label="副页预览切换">
+        <button type="button" class="mm-seg__btn is-active" data-pv="qr">名片码</button>
+        <button type="button" class="mm-seg__btn" data-pv="memo">便签</button>
       </div>
       <div class="shell">
         <div class="lanyard" aria-hidden="true"></div>
@@ -833,110 +968,132 @@
           <div id="screen" class="screen"></div>
         </div>
       </div>
-      <span class="stage-cap">1:1 屏幕实时预览 · 240×320</span>
     </aside>
 
-    <!-- Right: Badge Page -->
     <div id="panelBadge" class="editor-col">
-      <section class="card card--lead">
-        <div class="card-head"><h2>风格</h2></div>
+      <section class="mm-card mm-card--lead">
+        <div class="card-head">
+          <h2 class="mm-title"><span class="mm-marker">风格</span>与配色</h2>
+        </div>
         <div id="styleGrid" class="style-grid"></div>
         <div id="palRow" class="pal-row"></div>
       </section>
 
-      <section class="card">
+      <section class="mm-card">
         <div class="card-head">
-          <h2>形象</h2>
-          <div class="seg" role="tablist" aria-label="形象来源">
-            <button type="button" id="avTabPreset" class="on">默认</button>
-            <button type="button" id="avTabUpload">自定义</button>
+          <h2 class="mm-title">形象</h2>
+          <div class="mm-seg" role="tablist" aria-label="形象来源">
+            <button type="button" id="avTabPreset" class="mm-seg__btn is-active">默认</button>
+            <button type="button" id="avTabUpload" class="mm-seg__btn">自定义</button>
           </div>
         </div>
         <div id="avPresetBox"></div>
         <div id="avUploadBox" class="upload-row hidden">
           <div class="upload-prev"><img id="uploadPrevImg" alt="预览"></div>
           <div id="photoDrop" class="dropzone">
-            <span id="photoDropText" class="drop-text">拖入图片或点击上传</span>
-            <button type="button" id="pickPhotoBtn" class="btn-primary">选择图片</button>
+            <span id="photoDropText" class="drop-text">拖入图片</span>
+            <button type="button" id="pickPhotoBtn" class="mm-btn mm-btn--primary">选择图片</button>
             <input id="photoFile" type="file" accept="image/*" class="hidden">
           </div>
         </div>
       </section>
 
-      <section class="card">
-        <div class="card-head"><h2>资料</h2></div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="inName">姓名 <span id="cntName"></span></label>
-            <input id="inName" maxlength="12">
+      <section class="mm-card">
+        <div class="card-head">
+          <h2 class="mm-title">资料</h2>
+          <div class="sound-ctrl">
+            <span id="soundLabel" class="mm-meta">提示音</span>
+            <button type="button" id="soundSwitch" class="mm-switch" role="switch" aria-checked="true" aria-label="工牌提示音">
+              <span class="mm-switch__knob"></span>
+            </button>
           </div>
-          <div class="field">
-            <label for="inHandle">花名 <span id="cntHandle"></span></label>
-            <input id="inHandle" maxlength="10">
+        </div>
+        <div class="form-rows">
+          <div class="form-row">
+            <div class="field field--name">
+              <label for="inName">姓名 <span id="cntName"></span></label>
+              <input id="inName" class="mm-input" maxlength="12">
+            </div>
+            <div class="field field--handle">
+              <label for="inHandle">花名 <span id="cntHandle"></span></label>
+              <input id="inHandle" class="mm-input" maxlength="10">
+            </div>
+            <div class="field field--title">
+              <label for="inTitle">身份 <span id="cntTitle"></span></label>
+              <input id="inTitle" class="mm-input" maxlength="12">
+            </div>
+            <div class="field field--mbti">
+              <label for="mbtiBtn">MBTI</label>
+              <div id="mbtiSel" class="mm-sel">
+                <button type="button" id="mbtiBtn" class="mm-sel__btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="mbtiVal" class="mm-sel__val">不展示</span>
+                  <svg class="mm-sel__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                </button>
+                <div id="mbtiMenu" class="mm-sel__menu mm-sel__menu--grid hidden" role="listbox" aria-label="选择 MBTI"></div>
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label for="inTitle">身份 <span id="cntTitle"></span></label>
-            <input id="inTitle" maxlength="12">
-          </div>
-          <div class="field">
-            <label for="inMbti">MBTI</label>
-            <select id="inMbti"></select>
-          </div>
-          <div class="field span3">
-            <label for="inTagline">宣言 <span id="cntTagline"></span></label>
-            <input id="inTagline" maxlength="18">
-          </div>
-          <div id="fieldEmp" class="field">
-            <label for="inEmp">工号</label>
-            <input id="inEmp" maxlength="6">
-          </div>
-          <div id="fieldPassTag" class="field hidden">
-            <label for="inPassTag">顶标</label>
-            <input id="inPassTag" maxlength="12">
+          <div class="form-row">
+            <div class="field field--tagline">
+              <label for="inTagline">宣言 <span id="cntTagline"></span></label>
+              <input id="inTagline" class="mm-input" maxlength="18">
+            </div>
+            <div id="fieldEmp" class="field field--emp">
+              <label for="inEmp">工号</label>
+              <input id="inEmp" class="mm-input" maxlength="6">
+            </div>
+            <div id="fieldPassTag" class="field field--passtag hidden">
+              <label for="inPassTag">顶标</label>
+              <input id="inPassTag" class="mm-input" maxlength="12">
+            </div>
           </div>
         </div>
         <div id="statusMoodRow" class="pill-row"></div>
+        <div id="statusEditBox" class="status-edit-box hidden"></div>
       </section>
     </div>
 
-    <!-- Right: QR & Memo Page -->
     <div id="panelSub" class="editor-col hidden">
-      <section class="card card--compact">
-        <div class="card-head" style="margin-bottom:0">
-          <h2>页面样式</h2>
-          <div class="seg" role="tablist" aria-label="副页场景样式">
-            <button type="button" id="sceneWork" class="on-lime">职场简约</button>
-            <button type="button" id="sceneStu">手账潮玩</button>
+      <section class="mm-card card--compact">
+        <div class="card-head card-head--tight">
+          <h2 class="mm-title">页面样式</h2>
+          <div class="mm-seg" role="tablist" aria-label="副页场景样式">
+            <button type="button" id="sceneWork" class="mm-seg__btn is-active">职场简约</button>
+            <button type="button" id="sceneStu" class="mm-seg__btn">手账潮玩</button>
           </div>
         </div>
       </section>
 
-      <section class="card card--lead">
+      <section class="mm-card mm-card--lead">
         <div class="card-head">
-          <h2>名片码</h2>
-          <div class="seg" role="tablist" aria-label="二维码样式">
-            <button type="button" id="qrRound" class="on">圆角</button>
-            <button type="button" id="qrSharp">标准</button>
+          <h2 class="mm-title"><span class="mm-marker">名片码</span></h2>
+          <div class="mm-seg" role="tablist" aria-label="二维码样式">
+            <button type="button" id="qrRound" class="mm-seg__btn is-active">圆角</button>
+            <button type="button" id="qrSharp" class="mm-seg__btn">标准</button>
           </div>
         </div>
         <div id="qrList" class="qr-list"></div>
         <div class="qr-actions">
-          <button type="button" id="uploadQrBtn" class="btn-primary">+ 上传二维码图片</button>
-          <button type="button" id="addQrManual" class="btn-ghost">+ 粘贴链接</button>
+          <button type="button" id="uploadQrBtn" class="mm-btn mm-btn--primary">上传二维码</button>
+          <button type="button" id="addQrManual" class="mm-btn mm-btn--ghost">粘贴链接</button>
           <input id="qrFile" type="file" accept="image/*" class="hidden">
         </div>
       </section>
 
-      <section class="card" style="flex:1;display:flex;flex-direction:column">
+      <section class="mm-card">
         <div class="card-head">
-          <div style="display:flex;align-items:baseline;gap:12px">
-            <h2>待办便签</h2>
-            <span id="memoMeta" class="card-meta">0/10 · ★ 0/3</span>
+          <h2 class="mm-title">待办便签</h2>
+          <div id="memoMeta" class="memo-meta-group">
+            <span id="memoCount" class="mm-meta">0/10</span>
+            <span class="memo-star-stat" aria-label="重要星标">
+              <svg class="memo-star-ico" width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M7 1L8.8 4.8L12.9 5.3L9.8 8.1L10.6 12.2L7 10.2L3.4 12.2L4.2 8.1L1.1 5.3L5.2 4.8Z"/></svg>
+              <span id="memoStarCount" class="mm-meta">0/3</span>
+            </span>
           </div>
         </div>
         <div class="memo-add-bar">
-          <input id="memoInput" maxlength="40" aria-label="待办内容">
-          <button type="button" id="memoAddBtn" class="btn-ghost">+ 添加</button>
+          <input id="memoInput" class="mm-input" maxlength="40" aria-label="待办内容">
+          <button type="button" id="memoAddBtn" class="mm-btn mm-btn--tint">添加</button>
         </div>
         <div id="memoList" class="memo-list"></div>
       </section>
@@ -1084,6 +1241,16 @@ const charCols = (ch) => {
     (cp >= 0xFFE0 && cp <= 0xFFE6) || cp >= 0x1F300)) ? 2 : 1
 }
 const cols = (s) => { let n = 0; for (const c of String(s || '')) n += charCols(c); return n }
+const cutCols = (s, maxCols) => {
+  let out = '', n = 0
+  for (const c of String(s || '').trim()) {
+    const w = charCols(c)
+    if (n + w > maxCols) break
+    out += c; n += w
+  }
+  return out
+}
+const DEFAULT_STATUSES = ['在线', '来聊天', '摸鱼中', '开会中', '专注勿扰', '下班了']
 
 // 6 built-in 24x24 pixel sprites (exact SVG parity with P5-4 & P7-1)
 const PIXEL_SVG = [
@@ -1131,6 +1298,8 @@ const state = {
   tab: 'badge',    // 'badge' | 'sub'
   pvTab: 'qr',     // 'qr' | 'memo'
   avTab: 'preset', // 'preset' | 'upload'
+  editStatuses: false,
+  openQrSel: -1,
   dirty: false,
 }
 
@@ -1156,6 +1325,75 @@ function avatarSrc() {
   if (p.avatar_mode === 2 && state.hasPhoto) return `/api/photo.png?v=${p.photo_ver}_${state.photoNonce}`
   const av = state.meta.builtinAvatars[p.avatar_preset] || state.meta.builtinAvatars[0]
   return av.src
+}
+
+const pixelPhotoCache = { key: '', url: '', loading: '' }
+function ensurePixelPhoto(srcUrl) {
+  if (!srcUrl) return ''
+  if (pixelPhotoCache.key === srcUrl && pixelPhotoCache.url) return pixelPhotoCache.url
+  if (pixelPhotoCache.loading !== srcUrl) {
+    pixelPhotoCache.loading = srcUrl
+    const img = new Image()
+    img.onload = () => {
+      try {
+        const c1 = document.createElement('canvas')
+        c1.width = 144; c1.height = 144
+        const ctx1 = c1.getContext('2d')
+        ctx1.clearRect(0, 0, 144, 144)
+        ctx1.drawImage(img, 0, 0, 144, 144)
+        const d = ctx1.getImageData(0, 0, 144, 144).data
+        const c2 = document.createElement('canvas')
+        c2.width = 24; c2.height = 24
+        const ctx2 = c2.getContext('2d')
+        const out = ctx2.createImageData(24, 24)
+        const quant5 = (v) => Math.min(255, Math.round(v / 64) * 64)
+        for (let by = 0; by < 24; by++) {
+          for (let bx = 0; bx < 24; bx++) {
+            let aSum = 0, rSum = 0, gSum = 0, bSum = 0, fg = 0
+            for (let dy = 0; dy < 6; dy++) {
+              const sy = by * 6 + dy
+              for (let dx = 0; dx < 6; dx++) {
+                const sx = bx * 6 + dx
+                const si = (sy * 144 + sx) * 4
+                const a = d[si + 3]
+                aSum += a
+                if (a >= 64) {
+                  rSum += d[si]
+                  gSum += d[si + 1]
+                  bSum += d[si + 2]
+                  fg++
+                }
+              }
+            }
+            const di = (by * 24 + bx) * 4
+            if (aSum / 36 >= 128 && fg > 0) {
+              out.data[di] = quant5(rSum / fg)
+              out.data[di + 1] = quant5(gSum / fg)
+              out.data[di + 2] = quant5(bSum / fg)
+              out.data[di + 3] = 255
+            }
+          }
+        }
+        ctx2.putImageData(out, 0, 0)
+        pixelPhotoCache.key = srcUrl
+        pixelPhotoCache.url = c2.toDataURL('image/png')
+        pixelPhotoCache.loading = ''
+        renderScreen()
+        if (state.avTab === 'upload' && state.profile.style === 3) {
+          const prev = $('uploadPrevImg')
+          if (prev) {
+            prev.src = pixelPhotoCache.url
+            prev.style.imageRendering = 'pixelated'
+          }
+        }
+      } catch {
+        pixelPhotoCache.loading = ''
+      }
+    }
+    img.onerror = () => { pixelPhotoCache.loading = '' }
+    img.src = srcUrl
+  }
+  return ''
 }
 
 function statusKind() {
@@ -1188,7 +1426,7 @@ function qrIconHtml(chId, sz = 20) {
 // ---- 1:1 Device Screen Renderers ----
 function renderQrSvg(url, rounded, spot, chId) {
   const qr = QR.encode(url)
-  if (!qr) return `<div style="font-size:12px;color:#E8432A;text-align:center;padding-top:60px">链接过长</div>`
+  if (!qr) return `<div data-allow-hex style="font-size:12px;color:#E8432A;text-align:center;padding-top:60px">链接过长</div>`
   const sz = qr.size
   const sc = Math.floor(150 / sz)
   const pad = Math.floor((150 - sz * sc) / 2)
@@ -1209,8 +1447,8 @@ function renderQrSvg(url, rounded, spot, chId) {
     }
   }
   const midBg = QR_ICON_BG[chId] || spot
-  const mid = rounded ? `<div style="position:absolute;left:61px;top:61px;width:28px;height:28px;background:#FFF;border-radius:5px;display:flex;align-items:center;justify-content:center"><div style="width:22px;height:22px;border-radius:4px;background:${midBg};display:flex;align-items:center;justify-content:center;overflow:hidden">${qrIconHtml(chId, 16)}</div></div>` : ''
-  return `<div style="width:150px;height:150px;position:relative;background:#FFF"><svg viewBox="0 0 150 150" width="150" height="150" shape-rendering="crispEdges" style="display:block"><rect width="150" height="150" fill="#FFF"/>${rects}</svg>${mid}</div>`
+  const mid = rounded ? `<div data-allow-hex style="position:absolute;left:61px;top:61px;width:28px;height:28px;background:#FFF;border-radius:5px;display:flex;align-items:center;justify-content:center"><div style="width:22px;height:22px;border-radius:4px;background:${midBg};display:flex;align-items:center;justify-content:center;overflow:hidden">${qrIconHtml(chId, 16)}</div></div>` : ''
+  return `<div data-allow-hex style="width:150px;height:150px;position:relative;background:#FFF"><svg viewBox="0 0 150 150" width="150" height="150" shape-rendering="crispEdges" style="display:block"><rect width="150" height="150" fill="#FFF"/>${rects}</svg>${mid}</div>`
 }
 
 function renderScreen() {
@@ -1300,18 +1538,18 @@ function renderScreen() {
       // 02 心情贴纸 (1:1 P5-2 Polaroid Edition)
       const mood = state.meta.moods[p.mood_idx] || state.meta.moods[0]
       const nameFs = cols(p.name) > 6 ? 24 : 32
-      scr.innerHTML = `<div style="width:240px;height:320px;background:${pal.bg};color:#141414;padding:16px 18px 17px;display:flex;flex-direction:column;justify-content:space-between">
+      scr.innerHTML = `<div data-allow-hex style="width:240px;height:320px;background:${pal.bg};color:#141414;padding:16px 18px 17px;display:flex;flex-direction:column;justify-content:space-between">
         <div style="display:flex;justify-content:space-between;font-family:Menlo,monospace;font-size:11px;font-weight:700">
           <span style="color:${pal.spot}">@${esc(p.handle)}</span>
           <span style="color:${pal.muted}">MOOD // DAY</span>
         </div>
         <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0">
-          <div style="width:138px;height:150px;background:#FFF;border:2px solid #141414;border-radius:12px;padding:7px 7px 14px;box-shadow:4px 4px 0 #141414;transform:rotate(-2.5deg) translate(-5px,4px);display:flex">
-            <div style="flex:1;border-radius:7px;background:${pal.photoBg};border:1.5px solid #141414;overflow:hidden;display:flex;align-items:flex-end;justify-content:center">
+          <div data-allow-hex style="width:138px;height:150px;background:#FFF;border:2px solid #141414;border-radius:12px;padding:7px 7px 14px;box-shadow:4px 4px 0 #141414;transform:rotate(-2.5deg) translate(-5px,4px);display:flex">
+            <div data-allow-hex style="flex:1;border-radius:7px;background:${pal.photoBg};border:1.5px solid #141414;overflow:hidden;display:flex;align-items:flex-end;justify-content:center">
               <img src="${src}" style="width:118px;height:118px;object-fit:contain">
             </div>
           </div>
-          <div style="position:absolute;right:-4px;top:8px;transform:rotate(5deg);background:${mood.bg};color:${mood.ink};border:2px solid #141414;border-radius:8px;padding:3px 7px;display:flex;align-items:center;gap:4px;box-shadow:2px 3px 0 #141414">
+          <div data-allow-hex style="position:absolute;right:-4px;top:8px;transform:rotate(5deg);background:${mood.bg};color:${mood.ink};border:2px solid #141414;border-radius:8px;padding:3px 7px;display:flex;align-items:center;gap:4px;box-shadow:2px 3px 0 #141414">
             <svg viewBox="0 0 14 14" width="14" height="14">${MOOD_ICONS[p.mood_idx] || MOOD_ICONS[0]}</svg>
             <span style="font-size:14px;font-weight:600;white-space:nowrap">${esc(mood.text)}</span>
           </div>
@@ -1319,7 +1557,7 @@ function renderScreen() {
         <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
           <div style="display:flex;align-items:center;gap:7px">
             <span style="font-size:${nameFs}px;font-weight:600;line-height:32px">${esc(p.name)}</span>
-            ${p.mbti ? `<span style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:#FFF;background:${pal.spot};padding:2px 6px;border-radius:4px">${esc(p.mbti)}</span>` : ''}
+            ${p.mbti ? `<span data-allow-hex style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:#FFF;background:${pal.spot};padding:2px 6px;border-radius:4px">${esc(p.mbti)}</span>` : ''}
           </div>
           ${p.tagline ? `<div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">${esc(p.tagline)}</div>` : ''}
           ${p.title ? `<div style="font-size:14px;font-weight:600;color:${pal.muted}">${esc(p.title)}</div>` : ''}
@@ -1343,7 +1581,7 @@ function renderScreen() {
             ${p.emp_id ? `<span style="color:${pal.muted}">#${esc(p.emp_id)}</span>` : `<svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1V11M1 6H11" stroke="${pal.spine}" stroke-width="2"/></svg>`}
           </div>
           <div style="display:flex;justify-content:flex-start;margin:4px 0 2px">
-            <div style="width:120px;height:120px;border-radius:50%;background:${pal.avatarBg || '#FFF8E0'};border:2.5px solid ${pal.ink};overflow:hidden;display:flex;align-items:flex-end;justify-content:center">
+            <div data-allow-hex style="width:120px;height:120px;border-radius:50%;background:${pal.avatarBg || '#FFF8E0'};border:2.5px solid ${pal.ink};overflow:hidden;display:flex;align-items:flex-end;justify-content:center">
               <img src="${src}" style="width:108px;height:108px;object-fit:contain">
             </div>
           </div>
@@ -1371,7 +1609,7 @@ function renderScreen() {
       const leftBrick = chars.length <= 3
         ? `<svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" style="flex-shrink:0;display:block"><rect x="0" y="0" width="16" height="16" fill="#182028"/><rect x="1" y="1" width="14" height="14" fill="${sc.brick}"/><rect x="1" y="1" width="14" height="2" fill="${sc.brickHi}"/><rect x="1" y="5" width="14" height="1" fill="#182028"/><rect x="1" y="10" width="14" height="1" fill="#182028"/><rect x="7" y="1" width="1" height="4" fill="#182028"/><rect x="4" y="6" width="1" height="4" fill="#182028"/><rect x="11" y="6" width="1" height="4" fill="#182028"/><rect x="7" y="11" width="1" height="4" fill="#182028"/></svg>`
         : ''
-      const rivets = `<span style="position:absolute;left:2px;top:2px;width:2px;height:2px;background:#7A3E08"></span><span style="position:absolute;right:2px;top:2px;width:2px;height:2px;background:#7A3E08"></span><span style="position:absolute;left:2px;bottom:2px;width:2px;height:2px;background:#7A3E08"></span><span style="position:absolute;right:2px;bottom:2px;width:2px;height:2px;background:#7A3E08"></span>`
+      const rivets = `<span data-allow-hex style="position:absolute;left:2px;top:2px;width:2px;height:2px;background:#7A3E08"></span><span data-allow-hex style="position:absolute;right:2px;top:2px;width:2px;height:2px;background:#7A3E08"></span><span data-allow-hex style="position:absolute;left:2px;bottom:2px;width:2px;height:2px;background:#7A3E08"></span><span data-allow-hex style="position:absolute;right:2px;bottom:2px;width:2px;height:2px;background:#7A3E08"></span>`
       const ITEM_SVGS = [
         // 0 在线: 超级红蘑菇
         `<rect x="3" y="0" width="6" height="1" fill="#182028"/><rect x="1" y="1" width="10" height="2" fill="#182028"/><rect x="0" y="3" width="12" height="4" fill="#182028"/><rect x="2" y="7" width="8" height="4" fill="#182028"/><rect x="3" y="11" width="6" height="1" fill="#182028"/><rect x="3" y="1" width="6" height="5" fill="#E52521"/><rect x="1" y="3" width="10" height="3" fill="#E52521"/><rect x="4" y="2" width="4" height="2" fill="#FFFFFF"/><rect x="1" y="4" width="2" height="2" fill="#FFFFFF"/><rect x="9" y="4" width="2" height="2" fill="#FFFFFF"/><rect x="3" y="7" width="6" height="4" fill="#FFE6C2"/><rect x="4" y="8" width="1" height="2" fill="#182028"/><rect x="7" y="8" width="1" height="2" fill="#182028"/>`,
@@ -1386,7 +1624,7 @@ function renderScreen() {
         // 5 下班了: 经典通关红旗旗杆
         `<rect x="8" y="0" width="3" height="3" fill="#182028"/><rect x="9" y="1" width="1" height="1" fill="#58D854"/><rect x="8" y="3" width="3" height="9" fill="#182028"/><rect x="9" y="3" width="1" height="8" fill="#FFFFFF"/><rect x="1" y="2" width="7" height="6" fill="#182028"/><rect x="2" y="3" width="6" height="4" fill="#E52521"/><rect x="1" y="4" width="2" height="2" fill="#E52521"/><rect x="4" y="4" width="2" height="2" fill="#FFFFFF"/>`,
       ]
-      const charBricks = chars.map((c) => `<div style="width:32px;height:32px;background:#FCDC5C;border:2px solid #182028;border-left:0;box-shadow:inset 2px 2px 0 #FFF4B8,inset -2px -2px 0 #E08B28;position:relative;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;line-height:20px;color:#182028;flex-shrink:0">${rivets}${esc(c)}</div>`).join('')
+      const charBricks = chars.map((c) => `<div data-allow-hex style="width:32px;height:32px;background:#FCDC5C;border:2px solid #182028;border-left:0;box-shadow:inset 2px 2px 0 #FFF4B8,inset -2px -2px 0 #E08B28;position:relative;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;line-height:20px;color:#182028;flex-shrink:0">${rivets}${esc(c)}</div>`).join('')
       const spSizes = [104, 88, 68, 88, 104, 68]
       const spSz = spSizes[sk % 6]
       const skyDecor = night
@@ -1406,26 +1644,31 @@ function renderScreen() {
           ${piranha}
           <div style="position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:stretch;z-index:4;box-shadow:3px 3px 0 rgba(24,32,40,0.32)">
             ${leftBrick}
-            <div style="width:32px;height:32px;background:#FCDC5C;border:2px solid #182028;${chars.length<=3?'border-left:0;':''}box-shadow:inset 2px 2px 0 #FFF4B8,inset -2px -2px 0 #E08B28;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0">${rivets}<svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges">${ITEM_SVGS[sk % 6]}</svg></div>
+            <div data-allow-hex style="width:32px;height:32px;background:#FCDC5C;border:2px solid #182028;${chars.length<=3?'border-left:0;':''}box-shadow:inset 2px 2px 0 #FFF4B8,inset -2px -2px 0 #E08B28;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0">${rivets}<svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges">${ITEM_SVGS[sk % 6]}</svg></div>
             ${charBricks}
           </div>
-          <svg viewBox="0 0 24 24" width="${spSz}" height="${spSz}" shape-rendering="crispEdges" style="position:absolute;left:${120-spSz/2}px;bottom:18px;z-index:3">${PIXEL_SVG[p.pixel_preset] || PIXEL_SVG[0]}</svg>
+          ${(p.avatar_mode === 2 && state.hasPhoto)
+            ? (() => {
+                const pxUrl = ensurePixelPhoto(src) || src
+                return `<img src="${pxUrl}" width="${spSz}" height="${spSz}" alt="" style="position:absolute;left:${120-spSz/2}px;bottom:18px;z-index:3;image-rendering:pixelated">`
+              })()
+            : `<svg viewBox="0 0 24 24" width="${spSz}" height="${spSz}" shape-rendering="crispEdges" style="position:absolute;left:${120-spSz/2}px;bottom:18px;z-index:3">${PIXEL_SVG[p.pixel_preset] || PIXEL_SVG[0]}</svg>`}
         </div>
         <div style="flex:1;background:${sc.deep};padding:6px 13px 16px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2">
-          <div style="background:#FFFDF5;border:3px solid #182028;box-shadow:inset 0 0 0 2px #E4DEC8;padding:8px 10px;display:flex;flex-direction:column;gap:5px">
+          <div data-allow-hex style="background:#FFFDF5;border:3px solid #182028;box-shadow:inset 0 0 0 2px #E4DEC8;padding:8px 10px;display:flex;flex-direction:column;gap:5px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
-              <span style="font-size:24px;font-weight:600;line-height:24px;color:#182028">${esc(p.name)}</span>
+              <span data-allow-hex style="font-size:24px;font-weight:600;line-height:24px;color:#182028">${esc(p.name)}</span>
               <div style="display:flex;align-items:center;gap:4px;font-family:Menlo,monospace">
-                ${p.mbti ? `<span style="font-size:11px;font-weight:700;color:#FFF;background:#E52521;padding:2px 5px">${esc(p.mbti)}</span>` : ''}
-                ${p.emp_id ? `<span style="font-size:11px;font-weight:700;color:#4C5866">#${esc(p.emp_id)}</span>` : ''}
+                ${p.mbti ? `<span data-allow-hex style="font-size:11px;font-weight:700;color:#FFF;background:#E52521;padding:2px 5px">${esc(p.mbti)}</span>` : ''}
+                ${p.emp_id ? `<span data-allow-hex style="font-size:11px;font-weight:700;color:#4C5866">#${esc(p.emp_id)}</span>` : ''}
               </div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between">
-              <span style="font-size:14px;font-weight:600;color:#4C5866">${esc(p.title)}</span>
-              <span style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:#2050E8">@${esc(p.handle)}</span>
+              <span data-allow-hex style="font-size:14px;font-weight:600;color:#4C5866">${esc(p.title)}</span>
+              <span data-allow-hex style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:#2050E8">@${esc(p.handle)}</span>
             </div>
-            <div style="border-top:2px solid #D8D2BE;padding-top:5px;display:flex;align-items:center;justify-content:space-between;gap:4px">
-              <span style="font-size:14px;font-weight:600;color:#182028;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.tagline ? `「${esc(p.tagline)}」` : ''}</span>
+            <div data-allow-hex style="border-top:2px solid #D8D2BE;padding-top:5px;display:flex;align-items:center;justify-content:space-between;gap:4px">
+              <span data-allow-hex style="font-size:14px;font-weight:600;color:#182028;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.tagline ? `「${esc(p.tagline)}」` : ''}</span>
               <svg viewBox="0 0 8 6" width="10" height="8" shape-rendering="crispEdges" style="flex-shrink:0"><rect x="0" y="0" width="8" height="2" fill="#E52521"/><rect x="2" y="2" width="4" height="2" fill="#E52521"/><rect x="3" y="4" width="2" height="2" fill="#E52521"/></svg>
             </div>
           </div>
@@ -1446,18 +1689,19 @@ function renderScreen() {
       : `<polyline points="0,7 122,7 122,1 158,1 158,7 214,7" fill="none" stroke="${pal.fg}" stroke-width="2"/>`
     const bars = [0,1,2,3,4].map((i) => {
       const c = isMtg && i >= 2 ? '#FF3B30' : (i < barCnts[sk] ? pal.fg : pal.dark)
-      return `<div style="flex:1;height:6px;background:${c};border:1px solid ${isMtg && i >= 2 ? '#FF3B30' : pal.fg}"></div>`
+      return `<div data-allow-hex style="flex:1;height:6px;background:${c};border:1px solid ${isMtg && i >= 2 ? '#FF3B30' : pal.fg}"></div>`
     }).join('')
     const egg = sk === 1 ? `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:${pal.fg};color:${pal.bg};padding:1px 5px;font-family:Menlo,monospace;font-size:11px;font-weight:700;white-space:nowrap">CHA 100%</div>`
-      : isMtg ? `<div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#FF3B30;color:#FFF;padding:1px 5px;font-family:Menlo,monospace;font-size:11px;font-weight:700;white-space:nowrap">+12 RAD/s</div>`
+      : isMtg ? `<div data-allow-hex style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#FF3B30;color:#FFF;padding:1px 5px;font-family:Menlo,monospace;font-size:11px;font-weight:700;white-space:nowrap">+12 RAD/s</div>`
       : sk === 4 ? `<svg viewBox="0 0 98 108" width="98" height="108" style="position:absolute;inset:0;pointer-events:none"><circle cx="49" cy="54" r="24" fill="none" stroke="${pal.fg}" stroke-width="1.5" stroke-dasharray="5 3"/><line x1="49" y1="22" x2="49" y2="34" stroke="${pal.fg}" stroke-width="2"/><line x1="49" y1="74" x2="49" y2="86" stroke="${pal.fg}" stroke-width="2"/><line x1="17" y1="54" x2="29" y2="54" stroke="${pal.fg}" stroke-width="2"/><line x1="69" y1="54" x2="81" y2="54" stroke="${pal.fg}" stroke-width="2"/></svg><div style="position:absolute;top:8px;right:6px;background:${pal.fg};color:${pal.bg};padding:1px 4px;font-family:Menlo,monospace;font-size:11px;font-weight:700">95%</div>`
       : isOff ? `<div style="position:absolute;left:4px;right:4px;top:43px;background:${pal.bg};border-top:2px solid ${pal.fg};border-bottom:2px solid ${pal.fg};padding:3px 0;text-align:center;font-family:Menlo,monospace;font-size:11px;font-weight:700">SEALED</div>` : ''
     const radIcon = isSlk
       ? `<svg viewBox="0 0 10 14" width="10" height="14" shape-rendering="crispEdges"><rect x="3" y="0" width="4" height="2" fill="${pal.fg}"/><rect x="4" y="2" width="2" height="3" fill="${pal.fg}"/><rect x="2" y="5" width="6" height="8" fill="${pal.fg}"/><rect x="3" y="7" width="4" height="3" fill="${pal.bg}"/></svg>`
       : `<svg viewBox="0 0 14 14" width="13" height="13"><circle cx="7" cy="7" r="1.6" fill="${radCol}"/><path d="M7 5.2 L4.4 1.2 A6.2 6.2 0 0 1 9.6 1.2 Z" fill="${radCol}"/><path d="M8.6 7.9 L12.9 7.9 A6.2 6.2 0 0 1 10.2 12.2 Z" fill="${radCol}"/><path d="M5.4 7.9 L3.8 12.2 A6.2 6.2 0 0 1 1.1 7.9 Z" fill="${radCol}"/></svg>`
     const limb = isOff ? pal.dim : pal.fg
-    scr.innerHTML = `<div style="width:240px;height:320px;background:${pal.bg};color:${pal.fg};padding:14px 13px 16px;display:flex;flex-direction:column;justify-content:space-between;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,0.24) 0px,rgba(0,0,0,0.24) 1px,transparent 1px,transparent 3px)">
-      <div style="display:flex;flex-direction:column;gap:2px;font-family:Menlo,monospace;font-size:11px;font-weight:700">
+    scr.innerHTML = `<div style="width:240px;height:320px;position:relative;overflow:hidden;background:${pal.bg};color:${pal.fg};padding:14px 13px 16px;display:flex;flex-direction:column;justify-content:space-between">
+      <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;z-index:6;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,0.34) 0px,rgba(0,0,0,0.34) 1px,transparent 1px,transparent 3px)"></div>
+      <div style="display:flex;flex-direction:column;gap:2px;position:relative;z-index:2;font-family:Menlo,monospace;font-size:11px;font-weight:700">
         <div style="display:flex;justify-content:space-between;padding:0 8px">
           <span style="color:${activeTab===0?pal.fg:pal.dim}">STAT</span>
           <span style="color:${activeTab===1?pal.fg:pal.dim}">INV</span>
@@ -1466,7 +1710,7 @@ function renderScreen() {
         </div>
         <svg viewBox="0 0 214 10" width="214" height="10">${notchSvg}</svg>
       </div>
-      <div style="display:flex;align-items:center;gap:9px;margin:2px 0">
+      <div style="display:flex;align-items:center;gap:9px;margin:2px 0;position:relative;z-index:2">
         <div style="width:98px;height:108px;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0">
           <svg viewBox="0 0 98 108" width="98" height="108" style="position:absolute;inset:0">
             <rect x="35" y="1" width="28" height="4" fill="${limb}"/><rect x="35" y="103" width="28" height="4" fill="${limb}"/>
@@ -1486,12 +1730,12 @@ function renderScreen() {
             <div style="display:flex;align-items:center;gap:4px">${radIcon}<span style="color:${radCol}">${hdrs[sk]}</span></div>
             ${p.emp_id ? `<span>V-${esc(p.emp_id)}</span>` : ''}
           </div>
-          <div style="background:${isMtg?'#FF3B30':(isOff?pal.dark:pal.fg)};color:${isMtg?'#FFF':(isOff?pal.fg:pal.bg)};padding:6px 4px;text-align:center;font-size:18px;font-weight:600;line-height:20px">${esc(stText)}</div>
+          <div data-allow-hex style="background:${isMtg?'#FF3B30':(isOff?pal.dark:pal.fg)};color:${isMtg?'#FFF':(isOff?pal.fg:pal.bg)};padding:6px 4px;text-align:center;font-size:18px;font-weight:600;line-height:20px">${esc(stText)}</div>
           <div style="display:flex;gap:3px">${bars}</div>
           <div style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:${radCol};white-space:nowrap">${buffs[sk]}</div>
         </div>
       </div>
-      <div style="border-top:2px solid ${pal.fg};padding-top:7px;display:flex;flex-direction:column;gap:6px">
+      <div style="border-top:2px solid ${pal.fg};padding-top:7px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:2">
         <div style="display:flex;align-items:baseline;justify-content:space-between">
           <div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:${cols(p.name)>6?24:32}px;font-weight:600;line-height:32px">${esc(p.name)}</span><span style="font-size:14px;font-weight:600;opacity:.88">${esc(p.title)}</span></div>
           <span style="font-family:Menlo,monospace;font-size:11px;font-weight:700">@${esc(p.handle)}</span>
@@ -1520,18 +1764,18 @@ function renderScreen() {
       const chId = ch.id ?? 5
       const chSpot = QR_ICON_BG[chId] || ch.spot
       const body = cur
-        ? `<div style="flex:1;background:#FFF;display:flex;align-items:center;justify-content:center;position:relative">${renderQrSvg(cur.url, p.qr_rounded, chSpot, chId)}</div>`
-        : `<div style="flex:1;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center"><div style="width:88px;height:88px;border:2px dashed #C4CBD4;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:Menlo,monospace;font-size:11px;color:#8A94A3">NO QR</div><span style="font-size:16px;font-weight:600;color:#16191E">尚未添加名片码</span></div>`
-      const pager = qrs.map((_, i) => `<div style="width:${i===idx?16:5}px;height:4px;border-radius:2px;background:${i===idx?chSpot:'#CBD2DC'}"></div>`).join('')
+        ? `<div data-allow-hex style="flex:1;background:#FFF;display:flex;align-items:center;justify-content:center;position:relative">${renderQrSvg(cur.url, p.qr_rounded, chSpot, chId)}</div>`
+        : `<div data-allow-hex style="flex:1;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center"><div data-allow-hex style="width:88px;height:88px;border:2px dashed #C4CBD4;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:Menlo,monospace;font-size:11px;color:#8A94A3">NO QR</div><span data-allow-hex style="font-size:16px;font-weight:600;color:#16191E">尚未添加名片码</span></div>`
+      const pager = qrs.map((_, i) => `<div data-allow-hex style="width:${i===idx?16:5}px;height:4px;border-radius:2px;background:${i===idx?chSpot:'#CBD2DC'}"></div>`).join('')
       const qrCap = cur ? (cur.label || ch.name) : '最多 3 张名片码'
-      scr.innerHTML = `<div style="width:240px;height:320px;background:#FFF;display:flex;flex-direction:column;justify-content:space-between">
+      scr.innerHTML = `<div data-allow-hex style="width:240px;height:320px;background:#FFF;display:flex;flex-direction:column;justify-content:space-between">
         <div style="height:52px;background:${wk.headBg};border-bottom:1.5px solid ${wk.headBd};padding:14px 20px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px">
           <div style="display:flex;align-items:baseline;gap:7px;min-width:0"><span style="font-size:18px;font-weight:600;line-height:20px;color:${wk.ink};white-space:nowrap">${esc(p.name)}</span><span style="font-size:14px;font-weight:600;line-height:16px;color:${wk.muted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</span></div>
           <span style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:${wk.muted};flex-shrink:0">0${cur?idx+1:0}/0${qrs.length}</span>
         </div>
         ${body}
         <div style="height:54px;border-top:1.5px solid ${wk.rule};background:${wk.paper};padding:8px 20px 14px;display:flex;align-items:center;justify-content:space-between">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:10px;height:10px;border-radius:3px;background:${cur?chSpot:'#9CA3AF'};flex-shrink:0"></span><span style="font-size:${cur?18:14}px;font-weight:600;color:${wk.ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(qrCap)}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0"><span data-allow-hex style="width:10px;height:10px;border-radius:3px;background:${cur?chSpot:'#9CA3AF'};flex-shrink:0"></span><span style="font-size:${cur?18:14}px;font-weight:600;color:${wk.ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(qrCap)}</span></div>
           <div style="display:flex;gap:3px;flex-shrink:0">${pager}</div>
         </div>
       </div>`
@@ -1539,17 +1783,17 @@ function renderScreen() {
       const stu = sub.stu
       const chId = ch.id ?? 5
       const chSpot = QR_ICON_BG[chId] || ch.spot
-      const body = cur ? renderQrSvg(cur.url, p.qr_rounded, chSpot, chId) : `<div style="text-align:center"><div style="font-size:18px;font-weight:600;color:#141414">还没贴社交码</div></div>`
-      const pager = qrs.map((_, i) => `<div style="width:${i===idx?14:6}px;height:6px;border-radius:99px;background:${i===idx?stu.dotOn:stu.dotOff};border:1.2px solid #141414"></div>`).join('')
+      const body = cur ? renderQrSvg(cur.url, p.qr_rounded, chSpot, chId) : `<div style="text-align:center"><div data-allow-hex style="font-size:18px;font-weight:600;color:#141414">还没贴社交码</div></div>`
+      const pager = qrs.map((_, i) => `<div data-allow-hex style="width:${i===idx?14:6}px;height:6px;border-radius:99px;background:${i===idx?stu.dotOn:stu.dotOff};border:1.2px solid #141414"></div>`).join('')
       const qrCap = cur ? (cur.label || ch.name) : '最多 3 张社交码'
       scr.innerHTML = `<div style="width:240px;height:320px;background:${stu.qrBg};color:${stu.qrInk};padding:14px 16px 15px;display:flex;flex-direction:column;align-items:center;justify-content:space-between">
         <div style="width:100%;padding:2px 4px 0;display:flex;align-items:baseline;justify-content:space-between;gap:6px">
           <div style="display:flex;align-items:baseline;gap:7px;min-width:0"><span style="font-size:18px;font-weight:600;line-height:20px;white-space:nowrap">${esc(p.name)}</span><span style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:${stu.qrSub}">@${esc(p.handle)}</span></div>
-          ${p.mbti ? `<span style="padding:2px 6px;border-radius:5px;background:${stu.badgeBg};color:${stu.badgeInk};border:1.5px solid #141414;font-family:Menlo,monospace;font-size:11px;font-weight:700;flex-shrink:0">${esc(p.mbti)}</span>` : ''}
+          ${p.mbti ? `<span data-allow-hex style="padding:2px 6px;border-radius:5px;background:${stu.badgeBg};color:${stu.badgeInk};border:1.5px solid #141414;font-family:Menlo,monospace;font-size:11px;font-weight:700;flex-shrink:0">${esc(p.mbti)}</span>` : ''}
         </div>
-        <div style="width:208px;height:196px;border-radius:14px;background:#FFF;border:2.5px solid #141414;box-shadow:3px 3px 0 #141414;display:flex;align-items:center;justify-content:center">${body}</div>
+        <div data-allow-hex style="width:208px;height:196px;border-radius:14px;background:#FFF;border:2.5px solid #141414;box-shadow:3px 3px 0 #141414;display:flex;align-items:center;justify-content:center">${body}</div>
         <div style="width:100%;padding:0 4px;display:flex;align-items:center;justify-content:space-between;gap:6px">
-          ${cur ? `<span style="padding:3px 10px;border-radius:99px;background:${chSpot};color:#FFF;border:1.8px solid #141414;box-shadow:2px 2px 0 #141414;font-size:14px;font-weight:600;white-space:nowrap">${esc(qrCap)}</span>` : `<span style="font-size:14px;font-weight:600">${esc(qrCap)}</span>`}
+          ${cur ? `<span data-allow-hex style="padding:3px 10px;border-radius:99px;background:${chSpot};color:#FFF;border:1.8px solid #141414;box-shadow:2px 2px 0 #141414;font-size:14px;font-weight:600;white-space:nowrap">${esc(qrCap)}</span>` : `<span style="font-size:14px;font-weight:600">${esc(qrCap)}</span>`}
           <div style="display:flex;gap:4px;flex-shrink:0">${pager}</div>
         </div>
       </div>`
@@ -1572,6 +1816,8 @@ function renderScreen() {
   const allDone = total > 0 && doneCount >= total
   const foot = allDone ? (isWork ? '今日全部清空' : 'MEMO') : (hiddenMore > 0 ? `↓ 还有 ${hiddenMore} 条` : '短按切换')
 
+  const now = new Date()
+  const mmdd = `${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`
   const starSvg = (done) => `<svg viewBox="0 0 14 14" width="13" height="13" style="display:inline-block;vertical-align:-2px;margin-right:3px"><path d="M7 1 L8.8 4.8 L12.9 5.3 L9.8 8.1 L10.6 12.2 L7 10.2 L3.4 12.2 L4.2 8.1 L1.1 5.3 L5.2 4.8 Z" fill="${done?'#C99E8C':'#F04E23'}"/></svg>`
 
   if (isWork) {
@@ -1581,13 +1827,13 @@ function renderScreen() {
       const next = li === firstUndone
       return `<div style="height:54px;padding:6px 14px;border-bottom:1px solid ${wk.rule};background:${next?wk.active:'transparent'};display:flex;align-items:center;gap:8px;position:relative">
         ${next?`<div style="position:absolute;left:0;top:5px;bottom:5px;width:4px;background:${wk.spot};border-radius:0 2px 2px 0"></div>`:''}
-        <div style="width:16px;height:16px;border-radius:4px;border:1.8px solid ${m.done||next?wk.spot:'#698C7E'};background:${m.done?wk.spot:'#FFF'};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#FFF;font-size:11px;font-weight:900">${m.done?'✓':''}</div>
-        <span style="flex:1;font-size:14px;font-weight:600;line-height:18px;color:${m.done?'#7E9A8F':wk.ink};text-decoration:${m.done?'line-through':'none'};text-decoration-color:${wk.spot};text-decoration-thickness:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${m.star?starSvg(m.done):''}${esc(m.text)}</span>
+        <div data-allow-hex style="width:16px;height:16px;border-radius:4px;border:1.8px solid ${m.done||next?wk.spot:'#698C7E'};background:${m.done?wk.spot:'#FFF'};display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#FFF;font-size:11px;font-weight:900">${m.done?'✓':''}</div>
+        <span data-allow-hex style="flex:1;font-size:14px;font-weight:600;line-height:18px;color:${m.done?'#7E9A8F':wk.ink};text-decoration:${m.done?'line-through':'none'};text-decoration-color:${wk.spot};text-decoration-thickness:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${m.star?starSvg(m.done):''}${esc(m.text)}</span>
       </div>`
     }).join('')
     scr.innerHTML = `<div style="width:240px;height:320px;background:${wk.paper};color:${wk.ink};display:flex;flex-direction:column">
       <div style="height:54px;background:${wk.headBg};border-bottom:1.5px solid ${wk.headBd};padding:15px 20px 8px;display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:6px"><span style="width:6px;height:16px;border-radius:3px;background:${wk.spot}"></span><span style="font-size:18px;font-weight:600">待办</span></div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="width:6px;height:16px;border-radius:3px;background:${wk.spot}"></span><span style="font-size:18px;font-weight:600">待办</span><span style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:${wk.muted}">${mmdd}</span></div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:${wk.spot}">${doneCount}/${total}</span><div style="width:48px;height:4px;border-radius:99px;background:${wk.barOff};overflow:hidden"><div style="width:${pct}%;height:100%;background:${wk.spot}"></div></div></div>
       </div>
       ${total ? `<div style="flex:1;display:flex;flex-direction:column;padding-bottom:14px">${rows}<div style="margin-top:auto;padding:6px 20px 2px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:600;color:${wk.muted}">${foot}</span><span style="padding:2px 7px;background:${wk.keyBg};border-radius:99px;font-size:11px;font-weight:700;color:${wk.spot}">${allDone?'ALL DONE':'长按 ✓'}</span></div></div>`
@@ -1597,26 +1843,27 @@ function renderScreen() {
     const stu = sub.stu
     const rows = vis.map((m, li) => {
       const next = li === firstUndone
-      return `<div style="height:49px;padding:5px 8px;border-radius:10px;background:${next?stu.hl:(m.done?'rgba(255,255,255,0.45)':'rgba(255,255,255,0.9)')};border:${next?'2px solid #141414':'1.5px solid rgba(20,20,20,0.22)'};box-shadow:${next?'2px 2px 0 #141414':'none'};display:flex;align-items:center;gap:8px">
-        <div style="width:17px;height:17px;border-radius:50%;border:2px solid #141414;background:${m.done?'#141414':'#FFF'};color:${stu.chk};font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${m.done?'✓':''}</div>
-        <span style="flex:1;font-size:14px;font-weight:600;line-height:18px;color:${m.done?'#8B8370':'#141414'};text-decoration:${m.done?'line-through':'none'};text-decoration-color:${stu.spot};text-decoration-thickness:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${m.star?starSvg(m.done):''}${esc(m.text)}</span>
+      return `<div data-allow-hex style="height:49px;padding:5px 8px;border-radius:10px;background:${next?stu.hl:(m.done?'rgba(255,255,255,0.45)':'rgba(255,255,255,0.9)')};border:${next?'2px solid #141414':'1.5px solid rgba(20,20,20,0.22)'};box-shadow:${next?'2px 2px 0 #141414':'none'};display:flex;align-items:center;gap:8px">
+        <div data-allow-hex style="width:17px;height:17px;border-radius:50%;border:2px solid #141414;background:${m.done?'#141414':'#FFF'};color:${stu.chk};font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${m.done?'✓':''}</div>
+        <span data-allow-hex style="flex:1;font-size:14px;font-weight:600;line-height:18px;color:${m.done?'#8B8370':'#141414'};text-decoration:${m.done?'line-through':'none'};text-decoration-color:${stu.spot};text-decoration-thickness:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${m.star?starSvg(m.done):''}${esc(m.text)}</span>
       </div>`
     }).join('')
-    scr.innerHTML = `<div style="width:240px;height:320px;background-color:${stu.paper};background-image:linear-gradient(to right,${stu.grid} 1px,transparent 1px),linear-gradient(to bottom,${stu.grid} 1px,transparent 1px);background-size:16px 16px;padding:14px 14px 15px;display:flex;flex-direction:column;position:relative;color:#141414">
-      <div style="position:absolute;left:76px;top:6px;width:88px;height:12px;background:${stu.tape};border:1.5px solid #141414;transform:rotate(-1.5deg)"></div>
-      <div style="margin-top:8px;padding:0 4px 8px;border-bottom:2px solid #141414;display:flex;align-items:center;justify-content:space-between">
+    scr.innerHTML = `<div data-allow-hex style="width:240px;height:320px;background-color:${stu.paper};background-image:linear-gradient(to right,${stu.grid} 1px,transparent 1px),linear-gradient(to bottom,${stu.grid} 1px,transparent 1px);background-size:16px 16px;padding:14px 14px 15px;display:flex;flex-direction:column;position:relative;color:#141414">
+      <div data-allow-hex style="position:absolute;left:76px;top:6px;width:88px;height:12px;background:${stu.tape};border:1.5px solid #141414;transform:rotate(-1.5deg)"></div>
+      <div data-allow-hex style="margin-top:8px;padding:0 4px 8px;border-bottom:2px solid #141414;display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:6px">
           <svg viewBox="0 0 16 16" width="16" height="16"><path d="M2.5 2 H13.5 V10.5 L10 14 H2.5 Z" fill="${stu.note}" stroke="#141414" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 14 V10.5 H13.5" fill="none" stroke="#141414" stroke-width="1.5"/><line x1="5" y1="5.5" x2="11" y2="5.5" stroke="#141414" stroke-width="1.5"/><line x1="5" y1="8.5" x2="9" y2="8.5" stroke="#141414" stroke-width="1.5"/></svg>
           <span style="font-size:18px;font-weight:600">今日清单</span>
+          <span style="font-family:Menlo,monospace;font-size:11px;font-weight:700;color:${stu.muted}">${mmdd}</span>
         </div>
-        <div style="background:${stu.pillBg};color:#FFF;border:1.8px solid #141414;border-radius:99px;padding:2px 8px;box-shadow:2px 2px 0 #141414;font-family:Menlo,monospace;font-size:11px;font-weight:700">${doneCount}/${total}</div>
+        <div data-allow-hex style="background:${stu.pillBg};color:#FFF;border:1.8px solid #141414;border-radius:99px;padding:2px 8px;box-shadow:2px 2px 0 #141414;font-family:Menlo,monospace;font-size:11px;font-weight:700">${doneCount}/${total}</div>
       </div>
       ${total ? `<div style="flex:1;display:flex;flex-direction:column;gap:5px;padding:8px 0 4px">${rows}</div>
         <div style="margin-top:auto;padding:3px 6px 0;display:flex;justify-content:space-between;align-items:center">
           <span style="font-size:${allDone?11:13}px;font-weight:${allDone?700:600};color:${stu.muted}">${foot}</span>
-          <span style="background:${allDone?stu.spot:stu.hl};color:${allDone?'#FFF':'#141414'};border:1.5px solid #141414;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700">${allDone?'搞定啦 ✓':'长按 ✓'}</span>
+          <span data-allow-hex style="background:${allDone?stu.spot:stu.hl};color:${allDone?'#FFF':'#141414'};border:1.5px solid #141414;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700">${allDone?'搞定啦 ✓':'长按 ✓'}</span>
         </div>`
-        : `<div style="flex:1;display:flex;align-items:center;justify-content:center"><span style="background:${stu.hl};border:2px solid #141414;border-radius:12px;padding:8px 14px;box-shadow:3px 3px 0 #141414;font-size:18px;font-weight:600">今天空空的</span></div>`}
+        : `<div style="flex:1;display:flex;align-items:center;justify-content:center"><span data-allow-hex style="background:${stu.hl};border:2px solid #141414;border-radius:12px;padding:8px 14px;box-shadow:3px 3px 0 #141414;font-size:18px;font-weight:600">今天空空的</span></div>`}
     </div>`
   }
 }
@@ -1628,11 +1875,11 @@ function renderEditors() {
   const st = meta.styles[p.style]
 
   // Tabs
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab))
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === state.tab))
   $('panelBadge').classList.toggle('hidden', state.tab !== 'badge')
   $('panelSub').classList.toggle('hidden', state.tab !== 'sub')
   $('pvSwitch').classList.toggle('hidden', state.tab !== 'sub')
-  document.querySelectorAll('#pvSwitch button').forEach((b) => b.classList.toggle('on', b.dataset.pv === state.pvTab))
+  document.querySelectorAll('#pvSwitch button').forEach((b) => b.classList.toggle('is-active', b.dataset.pv === state.pvTab))
 
   // Pairing banner (only if a badge requests pairing)
   if (state.pairing.length) {
@@ -1668,30 +1915,42 @@ function renderEditors() {
 
   // Avatars
   const isPxStyle = p.style === 3
-  $('avTabPreset').classList.toggle('on', state.avTab === 'preset')
-  $('avTabUpload').classList.toggle('on', state.avTab === 'upload')
+  const isCrtStyle = p.style === 4
+  const crtPal = st.palettes[p.palette_idx] || st.palettes[0]
+  $('avTabPreset').classList.toggle('is-active', state.avTab === 'preset')
+  $('avTabUpload').classList.toggle('is-active', state.avTab === 'upload')
   $('avPresetBox').classList.toggle('hidden', state.avTab !== 'preset')
   $('avUploadBox').classList.toggle('hidden', state.avTab !== 'upload')
   if (state.avTab === 'preset') {
     if (isPxStyle) {
       $('avPresetBox').innerHTML = `<div class="px-grid">` + meta.pixelSprites.map((sp) => `
         <button type="button" class="av-btn ${p.avatar_mode === 0 && p.pixel_preset === sp.id ? 'on' : ''}" data-px="${sp.id}">
-          <div class="av-stage" style="background:#264882;align-items:center"><svg viewBox="0 0 24 24" width="54" height="54" shape-rendering="crispEdges">${PIXEL_SVG[sp.id]}</svg></div>
+          <div class="av-stage av-stage--px"><svg viewBox="0 0 24 24" width="54" height="54" shape-rendering="crispEdges">${PIXEL_SVG[sp.id]}</svg></div>
           <span class="av-name">${esc(sp.name)}</span>
         </button>
       `).join('') + `</div>`
     } else {
-      const crtFilter = p.style === 4 ? (st.palettes[p.palette_idx]?.filter || '') : ''
+      const crtFilter = isCrtStyle ? (crtPal?.filter || '') : ''
+      const stageCls = isCrtStyle ? 'av-stage av-stage--crt' : 'av-stage'
+      const stageStyle = isCrtStyle ? `background:${crtPal.bg}` : 'background:var(--surface-sunken)'
       $('avPresetBox').innerHTML = `<div class="av-grid">` + meta.builtinAvatars.map((av) => `
         <button type="button" class="av-btn ${p.avatar_mode === 0 && p.avatar_preset === av.id ? 'on' : ''}" data-av="${av.id}">
-          <div class="av-stage" style="background:${p.style===4?'#08120B':'var(--surface-sunken)'}"><img src="${av.src}" alt="${esc(av.name)}" style="filter:${crtFilter}"></div>
+          <div class="${stageCls}" data-allow-hex style="${stageStyle}"><img src="${av.src}" alt="${esc(av.name)}" style="filter:${crtFilter}"></div>
           <span class="av-name">${esc(av.name)}</span>
         </button>
       `).join('') + `</div>`
     }
   } else {
-    $('uploadPrevImg').src = avatarSrc()
-    $('uploadPrevImg').style.filter = p.style === 4 ? (st.palettes[p.palette_idx]?.filter || '') : ''
+    const prev = $('uploadPrevImg')
+    const prevWrap = prev.parentElement
+    const rawSrc = avatarSrc()
+    const pxSrc = (isPxStyle && p.avatar_mode === 2 && state.hasPhoto) ? (ensurePixelPhoto(rawSrc) || rawSrc) : rawSrc
+    prev.src = pxSrc
+    prev.style.imageRendering = (isPxStyle && p.avatar_mode === 2 && state.hasPhoto) ? 'pixelated' : 'auto'
+    prev.style.filter = isCrtStyle ? (crtPal?.filter || '') : ''
+    prevWrap.classList.toggle('upload-prev--crt', isCrtStyle)
+    prevWrap.classList.toggle('upload-prev--px', isPxStyle)
+    prevWrap.style.backgroundColor = isCrtStyle ? crtPal.bg : ''
   }
 
   // Form inputs (avoid overwriting active typing cursor)
@@ -1706,20 +1965,46 @@ function renderEditors() {
   $('cntHandle').textContent = `${p.handle.length}/10`
   $('cntTitle').textContent = `${Math.ceil(cols(p.title)/2)}/6`
   $('cntTagline').textContent = `${Math.ceil(cols(p.tagline)/2)}/9`
-  $('inMbti').value = p.mbti || ''
+  $('mbtiVal').textContent = p.mbti || '不展示'
+  $('mbtiMenu').querySelectorAll('[data-mbti-val]').forEach((opt) => {
+    opt.classList.toggle('is-selected', opt.dataset.mbtiVal === (p.mbti || ''))
+  })
+  $('soundSwitch').setAttribute('aria-checked', p.muted ? 'false' : 'true')
+  $('soundLabel').textContent = '提示音'
   $('fieldEmp').classList.toggle('hidden', p.style === 1)
   $('fieldPassTag').classList.toggle('hidden', p.style !== 2)
 
   // Bottom status / mood chips
+  const editBox = $('statusEditBox')
   if (st.hasStatus) {
     $('statusMoodRow').classList.remove('hidden')
     const colors = meta.statusColors
     $('statusMoodRow').innerHTML = `<span class="pal-lbl">状态</span>` + p.statuses.map((s, i) => `
       <button type="button" class="chip ${i === p.status ? 'on' : ''}" data-status="${i}">
-        <span class="chip-dot" style="background:${colors[i % colors.length]}"></span>${esc(s)}
+        <span class="chip-dot" style="background:${colors[i % colors.length]}"></span><span class="chip-txt">${esc(s)}</span>
       </button>
-    `).join('')
+    `).join('') + `<button type="button" id="toggleStatusEdit" class="btn-inline">${state.editStatuses ? '完成' : '编辑文案'}</button>`
+    if (state.editStatuses) {
+      editBox.classList.remove('hidden')
+      if (editBox.dataset.built !== '1') {
+        editBox.innerHTML = `<div class="status-edit-head"><span>每项最多 4 字</span><button type="button" id="resetStatusesBtn" class="btn-inline" style="height:26px">恢复默认</button></div><div class="status-edit-grid">` +
+          p.statuses.map((s, i) => `<label class="status-edit-item"><span class="chip-dot" style="background:${colors[i % colors.length]}"></span><input data-st-edit="${i}" value="${esc(s)}" maxlength="8" aria-label="状态${i + 1}"></label>`).join('') +
+          `</div>`
+        editBox.dataset.built = '1'
+      } else {
+        editBox.querySelectorAll('[data-st-edit]').forEach((inp) => {
+          const idx = Number(inp.dataset.stEdit)
+          if (document.activeElement !== inp) inp.value = p.statuses[idx] || ''
+        })
+      }
+    } else {
+      editBox.classList.add('hidden')
+      editBox.dataset.built = ''
+    }
   } else if (st.hasMood) {
+    state.editStatuses = false
+    editBox.classList.add('hidden')
+    editBox.dataset.built = ''
     $('statusMoodRow').classList.remove('hidden')
     $('statusMoodRow').innerHTML = `<span class="pal-lbl">心情</span>` + meta.moods.map((m) => `
       <button type="button" class="chip ${m.id === p.mood_idx ? 'on' : ''}" data-mood="${m.id}">
@@ -1727,36 +2012,55 @@ function renderEditors() {
       </button>
     `).join('')
   } else {
+    state.editStatuses = false
+    editBox.classList.add('hidden')
+    editBox.dataset.built = ''
     $('statusMoodRow').classList.add('hidden')
   }
 
   // Sub-page controls
-  $('sceneWork').className = p.sub_scene === 0 ? 'on-lime' : ''
-  $('sceneStu').className = p.sub_scene === 1 ? 'on-lime' : ''
-  $('qrRound').className = p.qr_rounded ? 'on' : ''
-  $('qrSharp').className = !p.qr_rounded ? 'on' : ''
+  $('sceneWork').classList.toggle('is-active', p.sub_scene === 0)
+  $('sceneStu').classList.toggle('is-active', p.sub_scene === 1)
+  $('qrRound').classList.toggle('is-active', Boolean(p.qr_rounded))
+  $('qrSharp').classList.toggle('is-active', !p.qr_rounded)
 
   // QR slots
   const qrs = p.qrs || []
   $('qrList').innerHTML = qrs.map((q, i) => {
     const ch = meta.qrChannels[q.channel] || meta.qrChannels[5]
     const chId = ch.id ?? 5
-    const opts = meta.qrChannels.map((c) => `<option value="${c.id}" ${c.id === q.channel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')
+    const isOpen = state.openQrSel === i
+    const opts = meta.qrChannels.map((c) => {
+      const sel = c.id === q.channel
+      return `<button type="button" class="mm-sel__opt ${sel ? 'is-selected' : ''}" role="option" aria-selected="${sel}" data-qr-ch-opt="${i}:${c.id}"><span>${esc(c.name)}</span>${sel ? '<span class="mm-sel__chk" aria-hidden="true">✓</span>' : ''}</button>`
+    }).join('')
     return `<div class="qr-row ${i === p.qr_idx ? 'on' : ''}" data-qr-pick="${i}">
       <span class="qr-badge" style="background:${QR_ICON_BG[chId] || ch.spot}" title="${esc(ch.name)}">${qrIconHtml(chId, 20)}</span>
-      <select data-qr-ch="${i}" aria-label="名片渠道">${opts}</select>
-      <input data-qr-lbl="${i}" value="${esc(q.label)}" maxlength="16" aria-label="底部展示名称">
+      <div class="mm-sel qr-sel-wrap" data-qr-sel="${i}">
+        <button type="button" class="mm-sel__btn mm-sel__btn--sm" data-qr-sel-btn="${i}" aria-haspopup="listbox" aria-expanded="${isOpen}">
+          <span class="mm-sel__val">${esc(ch.name)}</span>
+          <svg class="mm-sel__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <div class="mm-sel__menu ${isOpen ? '' : 'hidden'}" role="listbox" aria-label="名片渠道">${opts}</div>
+      </div>
+      <input class="mm-input" data-qr-lbl="${i}" value="${esc(q.label)}" maxlength="16" aria-label="底部展示名称">
       <span class="qr-url" title="${esc(q.url)}">${esc(q.url)}</span>
       <button type="button" class="qr-del" data-qr-del="${i}" aria-label="删除">×</button>
     </div>`
   }).join('')
+  if (state.openQrSel >= 0) {
+    const btn = $('qrList').querySelector(`[data-qr-sel-btn="${state.openQrSel}"]`)
+    const menu = btn?.nextElementSibling
+    if (btn && menu) positionMenu(btn, menu)
+  }
 
   // Memo rows (max 10, max 3 stars)
   const memos = p.memos || []
   const starCnt = memos.filter((m) => m.star).length
   const starFull = starCnt >= 3
   const firstUndone = memos.findIndex((m) => !m.done)
-  $('memoMeta').textContent = `${memos.length}/10 · ★ ${starCnt}/3`
+  $('memoCount').textContent = `${memos.length}/10`
+  $('memoStarCount').textContent = `${starCnt}/3`
   $('memoList').innerHTML = memos.map((m, i) => `
     <div class="memo-row ${i === firstUndone ? 'focus' : ''}">
       <button type="button" class="memo-chk ${m.done ? 'done' : ''}" data-m-done="${i}">${m.done ? '✓' : ''}</button>
@@ -1803,7 +2107,7 @@ async function syncToBadge() {
 
 async function handlePhotoFile(file) {
   if (!file) return
-  $('photoDropText').textContent = '抠图处理中…'
+  $('photoDropText').textContent = '抠图中'
   const reader = new FileReader()
   reader.onload = async () => {
     try {
@@ -1820,11 +2124,11 @@ async function handlePhotoFile(file) {
       state.photoNonce++
       setDirty(true)
       renderEditors()
-      showToast('抠图完成，点击同步到工牌')
+      showToast('抠图完成')
     } catch (e) {
       showToast(e.message, true)
     } finally {
-      $('photoDropText').textContent = '拖入图片或点击上传'
+      $('photoDropText').textContent = '拖入图片'
     }
   }
   reader.readAsDataURL(file)
@@ -1852,7 +2156,7 @@ async function handleQrFile(file) {
       })
       state.pvTab = 'qr'
       renderEditors()
-      showToast('已识别二维码，可先扫码核对')
+      showToast('已识别二维码')
     } catch (e) {
       showToast(e.message, true)
     }
@@ -1934,19 +2238,100 @@ $('photoDrop').addEventListener('dragover', (e) => { e.preventDefault(); $('phot
 $('photoDrop').addEventListener('dragleave', () => $('photoDrop').classList.remove('drag'))
 $('photoDrop').addEventListener('drop', (e) => { e.preventDefault(); $('photoDrop').classList.remove('drag'); handlePhotoFile(e.dataTransfer.files[0]) })
 
+function positionMenu(btn, menu) {
+  menu.classList.remove('mm-sel__menu--right', 'mm-sel__menu--up')
+  const br = btn.getBoundingClientRect()
+  const mw = menu.offsetWidth || 160
+  const mh = menu.offsetHeight || 200
+  if (br.left + mw > window.innerWidth - 16) menu.classList.add('mm-sel__menu--right')
+  if (br.bottom + mh + 12 > window.innerHeight && br.top > mh + 12) menu.classList.add('mm-sel__menu--up')
+}
+
+function closeAllMenus() {
+  const mm = $('mbtiMenu')
+  if (mm && !mm.classList.contains('hidden')) {
+    mm.classList.add('hidden')
+    $('mbtiBtn')?.setAttribute('aria-expanded', 'false')
+  }
+  if (state.openQrSel >= 0) {
+    state.openQrSel = -1
+    $('qrList')?.querySelectorAll('[data-qr-sel-btn]').forEach((b) => {
+      b.setAttribute('aria-expanded', 'false')
+      b.nextElementSibling?.classList.add('hidden')
+    })
+  }
+}
+
 $('inName').addEventListener('input', (e) => mutate((p) => { p.name = e.target.value }))
 $('inHandle').addEventListener('input', (e) => mutate((p) => { p.handle = e.target.value.replace(/^@+/, '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 10) }))
 $('inTitle').addEventListener('input', (e) => mutate((p) => { p.title = e.target.value }))
-$('inMbti').addEventListener('change', (e) => mutate((p) => { p.mbti = e.target.value }))
+$('mbtiBtn').addEventListener('click', (e) => {
+  e.stopPropagation()
+  const menu = $('mbtiMenu')
+  const open = menu.classList.contains('hidden')
+  closeAllMenus()
+  if (open) {
+    menu.classList.remove('hidden')
+    $('mbtiBtn').setAttribute('aria-expanded', 'true')
+    positionMenu($('mbtiBtn'), menu)
+  }
+})
+$('mbtiMenu').addEventListener('click', (e) => {
+  const opt = e.target.closest('[data-mbti-val]')
+  if (!opt) return
+  const val = opt.dataset.mbtiVal
+  closeAllMenus()
+  mutate((p) => { p.mbti = val })
+})
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.mm-sel')) closeAllMenus()
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAllMenus()
+})
 $('inTagline').addEventListener('input', (e) => mutate((p) => { p.tagline = e.target.value }))
 $('inEmp').addEventListener('input', (e) => mutate((p) => { p.emp_id = e.target.value.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 6) }))
 $('inPassTag').addEventListener('input', (e) => mutate((p) => { p.pass_tag = e.target.value.toUpperCase().replace(/[^A-Z0-9 /]/g, '').slice(0, 12) }))
+$('soundSwitch').addEventListener('click', () => mutate((p) => { p.muted = !p.muted }))
 
 $('statusMoodRow').addEventListener('click', (e) => {
+  if (e.target.closest('#toggleStatusEdit')) {
+    state.editStatuses = !state.editStatuses
+    return renderEditors()
+  }
   const s = e.target.closest('[data-status]')
   if (s) return mutate((p) => { p.status = Number(s.dataset.status) })
   const m = e.target.closest('[data-mood]')
   if (m) return mutate((p) => { p.mood_idx = Number(m.dataset.mood) })
+})
+$('statusEditBox').addEventListener('click', (e) => {
+  if (e.target.closest('#resetStatusesBtn')) {
+    $('statusEditBox').dataset.built = ''
+    mutate((p) => { p.statuses = [...DEFAULT_STATUSES] })
+  }
+})
+$('statusEditBox').addEventListener('input', (e) => {
+  const inp = e.target.closest('[data-st-edit]')
+  if (!inp) return
+  const idx = Number(inp.dataset.stEdit)
+  const clean = cutCols(inp.value.replace(/\s/g, ''), 8)
+  state.profile.statuses[idx] = clean || DEFAULT_STATUSES[idx] || '在线'
+  const chipTxt = $('statusMoodRow').querySelector(`[data-status="${idx}"] .chip-txt`)
+  if (chipTxt) chipTxt.textContent = state.profile.statuses[idx]
+  setDirty(true)
+  renderScreen()
+})
+$('statusEditBox').addEventListener('change', (e) => {
+  const inp = e.target.closest('[data-st-edit]')
+  if (!inp) return
+  const idx = Number(inp.dataset.stEdit)
+  const clean = cutCols(inp.value.replace(/\s/g, ''), 8) || DEFAULT_STATUSES[idx] || '在线'
+  inp.value = clean
+  state.profile.statuses[idx] = clean
+  const chipTxt = $('statusMoodRow').querySelector(`[data-status="${idx}"] .chip-txt`)
+  if (chipTxt) chipTxt.textContent = clean
+  setDirty(true)
+  renderScreen()
 })
 
 $('sceneWork').addEventListener('click', () => mutate((p) => { p.sub_scene = 0 }))
@@ -1957,7 +2342,7 @@ $('uploadQrBtn').addEventListener('click', () => $('qrFile').click())
 $('qrFile').addEventListener('change', (e) => { handleQrFile(e.target.files[0]); e.target.value = '' })
 $('addQrManual').addEventListener('click', () => {
   if (state.profile.qrs.length >= 3) return showToast('最多支持 3 张名片码', true)
-  const url = prompt('粘贴名片短链（≤80 字符）', 'https://u.wechat.com/')
+  const url = prompt('粘贴名片短链 80 字符以内', 'https://u.wechat.com/')
   if (!url || !url.trim()) return
   const chIdx = url.includes('work.weixin') ? 0 : (url.includes('wechat.com') ? 1 : 3)
   const ch = state.meta.qrChannels[chIdx]
@@ -1969,19 +2354,27 @@ $('qrList').addEventListener('click', (e) => {
   const del = e.target.closest('[data-qr-del]')
   if (del) {
     const i = Number(del.dataset.qrDel)
+    state.openQrSel = -1
     return mutate((p) => { p.qrs.splice(i, 1); p.qr_idx = Math.max(0, Math.min(p.qr_idx, p.qrs.length - 1)) })
   }
-  const row = e.target.closest('[data-qr-pick]')
-  if (row && !e.target.matches('select,input')) {
+  const selBtn = e.target.closest('[data-qr-sel-btn]')
+  if (selBtn) {
+    e.stopPropagation()
+    const i = Number(selBtn.dataset.qrSelBtn)
+    const next = state.openQrSel === i ? -1 : i
+    closeAllMenus()
+    state.openQrSel = next
     state.pvTab = 'qr'
-    state.profile.qr_idx = Number(row.dataset.qrPick)
+    state.profile.qr_idx = i
     renderEditors()
+    return
   }
-})
-$('qrList').addEventListener('change', (e) => {
-  if (e.target.dataset.qrCh !== undefined) {
-    const i = Number(e.target.dataset.qrCh)
-    const ch = Number(e.target.value)
+  const chOpt = e.target.closest('[data-qr-ch-opt]')
+  if (chOpt) {
+    e.stopPropagation()
+    const [iStr, chStr] = chOpt.dataset.qrChOpt.split(':')
+    const i = Number(iStr), ch = Number(chStr)
+    state.openQrSel = -1
     state.pvTab = 'qr'
     mutate((p) => {
       p.qr_idx = i
@@ -1992,6 +2385,14 @@ $('qrList').addEventListener('change', (e) => {
       const inp = $('qrList').querySelector(`[data-qr-lbl="${i}"]`)
       if (inp) inp.focus()
     }
+    return
+  }
+  const row = e.target.closest('[data-qr-pick]')
+  if (row && !e.target.closest('.mm-sel') && !e.target.matches('input')) {
+    closeAllMenus()
+    state.pvTab = 'qr'
+    state.profile.qr_idx = Number(row.dataset.qrPick)
+    renderEditors()
   }
 })
 $('qrList').addEventListener('focusin', (e) => {
@@ -2004,7 +2405,7 @@ $('qrList').addEventListener('focusin', (e) => {
     $('qrList').querySelectorAll('[data-qr-pick]').forEach((el) => {
       el.classList.toggle('on', Number(el.dataset.qrPick) === idx)
     })
-    document.querySelectorAll('#pvSwitch button').forEach((b) => b.classList.toggle('on', b.dataset.pv === 'qr'))
+    document.querySelectorAll('#pvSwitch button').forEach((b) => b.classList.toggle('is-active', b.dataset.pv === 'qr'))
     renderScreen()
   }
 })
@@ -2063,7 +2464,71 @@ $('memoList').addEventListener('click', (e) => {
   }
 })
 
+// ---- Theme & Z2 Liquid Glass Lens ----
+function initLiquidGlassLens() {
+  const isChromium = /Chrome|Chromium|Edg/.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent)
+  if (!isChromium) return
+  const w = 240, h = 64
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')
+  if (!ctx) return
+  const img = ctx.createImageData(w, h)
+  const bevel = 16
+  const r = h / 2
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const qx = Math.abs(x - w / 2) - (w / 2 - r)
+      const qy = Math.abs(y - h / 2)
+      const dx = Math.max(qx, 0)
+      const dy = qy
+      const distFromEdge = r - Math.hypot(dx, dy)
+      let ox = 0, oy = 0
+      if (distFromEdge >= 0 && distFromEdge < bevel) {
+        const t = 1 - distFromEdge / bevel
+        const mag = Math.pow(t, 2.4)
+        const nx = qx > 0 ? Math.sign(x - w / 2) * (dx / (Math.hypot(dx, dy) || 1)) : 0
+        const ny = Math.sign(y - h / 2) * (dy / (Math.hypot(dx, dy) || 1))
+        ox = -nx * mag
+        oy = -ny * mag
+      }
+      const i = (y * w + x) * 4
+      img.data[i] = Math.round(128 + ox * 120)
+      img.data[i + 1] = Math.round(128 + oy * 120)
+      img.data[i + 2] = 128
+      img.data[i + 3] = 255
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  const feImg = $('mm-lens-map')
+  if (feImg) {
+    feImg.setAttribute('href', c.toDataURL('image/png'))
+    document.querySelectorAll('.mm-glass').forEach((el) => el.classList.add('has-lens'))
+  }
+}
+
+function applyTheme(next) {
+  const theme = next === 'twilight' ? 'twilight' : 'daylight'
+  document.documentElement.setAttribute('data-theme', theme)
+  $('themeIcon').textContent = theme === 'twilight' ? '☾' : '☀'
+  $('themeText').textContent = theme === 'twilight' ? '深色' : '浅色'
+}
+
+function initTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'daylight'
+  applyTheme(current)
+
+  $('themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'twilight' ? 'daylight' : 'twilight'
+    applyTheme(next)
+    try { window.localStorage?.setItem('cyber-badge.theme', next) } catch {}
+  })
+}
+
 // ---- Init ----
+initTheme()
+initLiquidGlassLens()
 async function init() {
   const [metaR, profR] = await Promise.all([fetch('/api/meta'), fetch('/api/profile')])
   state.meta = await metaR.json()
@@ -2074,8 +2539,8 @@ async function init() {
   state.pairing = snap.pairing || []
   state.avTab = state.profile.avatar_mode === 2 ? 'upload' : 'preset'
 
-  $('inMbti').innerHTML = `<option value="">不展示</option>` +
-    state.meta.mbtiOptions.map((m) => `<option value="${m}">${m}</option>`).join('')
+  $('mbtiMenu').innerHTML = `<button type="button" class="mm-sel__opt mm-sel__opt--full" role="option" data-mbti-val="">不展示</button>` +
+    state.meta.mbtiOptions.map((m) => `<button type="button" class="mm-sel__opt mm-sel__opt--code" role="option" data-mbti-val="${m}">${m}</button>`).join('')
   setDirty(false)
   renderEditors()
 }
