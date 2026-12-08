@@ -32,7 +32,7 @@
   - 审查记录 / 未决问题：无
 
 ### 阶段 3：云端转写与 AI 整理管道（对应 PRD 第 3.1 / 3.2 节）
-- [ ] **T03**：新增 `lib/capsule-ai.js` 实现 Key 解析、云端 ASR 与 AI 整理队列
+- [x] **T03**：新增 `lib/capsule-ai.js` 实现 Key 解析、云端 ASR 与 AI 整理队列
   - 对应 AC：`AC-02`, `AC-06`, `AC-10`, `AC-12`
   - 涉及模块（`TechStack.md`）：`lib/capsule-ai.js`、`test/capsule-ai.test.js`
   - 要点：实现 `createApiKeyResolver`（`settings.json` → `config.apiKey` → `ctx.credentials`，60s 缓存与 401/403 立即失效，严禁读 `process.env`）；实现 `CapsuleAI` 串行队列、DeepSeek `/v1/tools/asr` 转写（空文本标 `empty`）、`ctx.llm` 优先 / DeepSeek Chat 回退整理为 `text` + 双边界合法 `todoDraft`（整理失败保留 `rawText`）；通过单测完整覆盖。
