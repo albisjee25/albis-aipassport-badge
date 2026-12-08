@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="daylight" data-lead="lagoon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛博工牌 · 闪念清单</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+
+  /* Z2 Floating Liquid Glass Topbar */
+  .topbar-shell {
+    position: sticky;
+    top: var(--space-4);
+    z-index: 40;
+    max-width: 1240px;
+    margin: var(--space-4) auto 0;
+    padding: 0 var(--space-6);
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 60px;
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .topbar .mm-seg__btn { font-size: 14px; font-weight: 700; }
+  .spacer { flex: 1; min-width: var(--space-2); }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .topbar-sep { width: 1px; height: 22px; background: var(--line); flex-shrink: 0; }
+  .theme-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .theme-btn:hover { background: var(--surface-sunken); }
+  .sync-group { display: inline-flex; align-items: center; gap: 10px; }
+  .sync-state { font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+
+  /* Asymmetric 2-Column Bento Workspace */
+  .bento-stage {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-6) var(--space-12);
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .bento-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    position: sticky;
+    top: 96px;
+  }
+  @media (max-width: 960px) {
+    .bento-stage { grid-template-columns: 1fr; }
+    .bento-side { position: static; }
+  }
+
+  .mm-btn--sm {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .icon-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .icon-btn:hover { background: var(--surface-sunken); }
+  .icon-btn--lead {
+    background: var(--accent-lead);
+    border-color: var(--accent-lead);
+    color: var(--on-accent-lead);
+  }
+  .icon-btn--lead:hover { filter: brightness(1.06); background: var(--accent-lead); }
+
+  /* =========================================================
+     LEFT HERO BENTO: Editorial Flash-Note Card (Clean & Editable)
+     ========================================================= */
+  .note-card {
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-flat);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .note-card-head {
+    padding: var(--space-6) var(--space-8) var(--space-5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+  }
+  .note-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 32px;
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  /* Swiss Editorial Day Chapters */
+  .note-paper {
+    padding: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .day-chapter {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .day-chapter + .day-chapter {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 640px) {
+    .note-card-head { padding: var(--space-5); }
+    .note-paper { padding: var(--space-5); }
+    .day-chapter { grid-template-columns: 1fr; gap: var(--space-3); }
+  }
+
+  .day-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+  }
+  .day-num {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 0.96;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .day-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Clean Editable Prose Entries */
+  .entry-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .entry-row {
+    position: relative;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    transition: background-color 140ms ease;
+  }
+  .entry-row:hover,
+  .entry-row.is-editing,
+  .entry-row.is-sample-hover {
+    background: var(--surface);
+  }
+  .entry-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 26px;
+  }
+  .entry-meta-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .entry-time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--accent-lead);
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--tint-lead);
+    font-variant-numeric: tabular-nums;
+  }
+  .entry-synced-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--accent-olive);
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--tint-olive);
+  }
+  .entry-hover-ops {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 140ms ease;
+  }
+  .entry-row:hover .entry-hover-ops,
+  .entry-row:focus-within .entry-hover-ops,
+  .entry-row.is-sample-hover .entry-hover-ops {
+    opacity: 1;
+  }
+  .entry-prose {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.006em;
+    word-break: break-word;
+    cursor: text;
+    border-radius: var(--radius-xs);
+  }
+  .entry-prose code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--surface-sunken);
+  }
+
+  .op-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .op-pill:hover { background: var(--surface-sunken); color: var(--ink); }
+  .op-pill--memo {
+    border-color: var(--line);
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+  .op-pill--memo:hover {
+    border-color: var(--accent-lead);
+    color: var(--accent-lead);
+    background: var(--surface-raised);
+  }
+  .op-pill--danger:hover {
+    background: var(--danger-tint);
+    color: var(--danger);
+  }
+
+  /* Inline Multi-line Editor */
+  .edit-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: 2px;
+  }
+  .edit-textarea {
+    width: 100%;
+    min-height: 76px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent-lead);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.65;
+    resize: vertical;
+  }
+  .edit-textarea:focus { outline: none; box-shadow: var(--focus-ring); }
+  .edit-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  /* RIGHT TOP BENTO TILE: Lead Macaron Sync & Key Control Tile */
+  .sync-tile {
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--tint-lead);
+    border: 1px solid var(--rim-lead);
+    box-shadow: var(--shadow-flat);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .kpi-cell { display: flex; flex-direction: column; gap: 2px; }
+  .kpi-cell + .kpi-cell {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--rim-lead);
+  }
+  .kpi-num {
+    font-family: var(--font-display);
+    font-size: 38px;
+    line-height: 1.02;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-label { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  .tile-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rim-lead);
+  }
+  .tile-actions .icon-btn--lead { flex: 1; }
+  .cap-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--vivid-olive);
+    flex-shrink: 0;
+  }
+  .cap-dot--warn { background: var(--vivid-apricot); }
+
+  .key-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rim-lead);
+  }
+  .key-box-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .key-box-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .key-box-status { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent-lead); }
+  .key-box-row { display: flex; align-items: center; gap: 6px; }
+  .key-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .key-input:focus { outline: none; border-color: var(--accent-lead); box-shadow: var(--focus-ring); }
+
+  /* RIGHT BOTTOM BENTO TILE: Recordings & 1:1 Transcripts Inbox */
+  .rec-tile {
+    padding: var(--space-5);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-flat);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .rec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .rec-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .rec-count-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-count-badge--alert { background: var(--danger-tint); color: var(--danger); }
+
+  .rec-list { display: flex; flex-direction: column; gap: var(--space-3); }
+  .rec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .rec-item--err { background: var(--danger-tint); border: 1px solid var(--danger-rim); }
+  .rec-item-top { display: flex; align-items: center; gap: 10px; }
+  .play-btn {
+    appearance: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-lead);
+    background: var(--accent-lead);
+    color: var(--on-accent-lead);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .play-btn:hover { filter: brightness(1.06); }
+  .rec-stamp {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-tag {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .rec-tag--busy { background: var(--tint-lead); color: var(--accent-lead); }
+  .rec-tag--err { background: var(--surface-raised); color: var(--danger); }
+  .rec-tag--ok { background: var(--tint-olive); color: var(--accent-olive); }
+
+  .rec-raw { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+  .rec-item--err .rec-raw { color: var(--danger); font-weight: 600; }
+  .rec-foot-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rec-track {
+    flex: 1;
+    min-width: 72px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .rec-track-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--accent-lead); }
+  .rec-track-fill--sample { width: 45%; }
+
+  .rec-clean-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--tint-olive);
+    color: var(--accent-olive);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .rec-collapse-btn {
+    appearance: none;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .rec-collapse-btn:hover { background: var(--surface); color: var(--ink); border-color: var(--accent-lead); }
+  .rec-done-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--line);
+  }
+
+  /* Sync-to-Memo Confirmation Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(18, 27, 36, 0.36);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .modal-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .modal-origin {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .modal-field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .modal-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .modal-counter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-lead);
+    font-variant-numeric: tabular-nums;
+  }
+  .modal-counter--over { color: var(--danger); }
+  .modal-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .modal-input:focus { outline: none; border-color: var(--accent-lead); box-shadow: var(--focus-ring); }
+  .modal-warn {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--tint-apricot);
+    border: 1px solid var(--rim-apricot);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 80;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--surface-raised);
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--glass-shadow);
+    display: none;
+  }
+  .toast.show { display: block; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="topbar-shell">
+    <div class="topbar mm-glass">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="4" y="6" width="20" height="19" rx="5" fill="var(--vivid-lead)" />
+          <rect x="11" y="4" width="6" height="4" rx="2" fill="var(--accent-lead)" />
+          <circle cx="14" cy="14" r="3" fill="var(--on-accent-lead)" />
+          <rect x="10.5" y="18.5" width="7" height="2" rx="1" fill="var(--accent-lead)" />
+        </svg>
+        <span>赛博工牌</span>
+      </div>
+      <nav class="mm-seg" aria-label="主功能切换">
+        <button type="button" class="mm-seg__btn">工牌</button>
+        <button type="button" class="mm-seg__btn">名片与便签</button>
+        <button type="button" class="mm-seg__btn is-active">闪念</button>
+      </nav>
+      <div class="spacer"></div>
+      <div class="topbar-actions">
+        <button type="button" id="themeToggle" class="theme-btn">
+          <span id="themeIcon" aria-hidden="true">☀</span>
+          <span id="themeText">浅色</span>
+        </button>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <div class="sync-group">
+          <span class="sync-state">已同步</span>
+          <button type="button" class="mm-btn mm-btn--primary">同步到工牌</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="bento-stage">
+    <!-- LEFT HERO BENTO: Standalone Editorial Flash-Note Card -->
+    <article class="note-card" aria-label="整理后的闪念清单卡片">
+      <header class="note-card-head">
+        <h1 class="note-title"><span class="mm-marker">闪念清单</span></h1>
+        <button type="button" id="exportMdBtn" class="icon-btn icon-btn--lead">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>导出 .md</span>
+        </button>
+      </header>
+
+      <div id="renderedView" class="note-paper"></div>
+    </article>
+
+    <!-- RIGHT BENTO COLUMN: Lead Sync/Key Tile + Standalone Recordings Inbox -->
+    <aside class="bento-side" aria-label="录音同步与原话转写">
+      <section class="sync-tile" aria-label="工牌闪念状态与密钥">
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span id="kpiOrganized" class="kpi-num">4</span>
+            <span class="kpi-label">已整理闪念</span>
+          </div>
+          <div class="kpi-cell">
+            <span id="kpiDevicePending" class="kpi-num">1</span>
+            <span class="kpi-label">工牌待传录音</span>
+          </div>
+        </div>
+
+        <div class="tile-actions">
+          <button type="button" id="pullBtn" class="icon-btn icon-btn--lead">立即拉取</button>
+          <button type="button" id="keyToggleBtn" class="icon-btn">
+            <span id="keyDot" class="cap-dot"></span>
+            <span>语音 Key</span>
+          </button>
+        </div>
+
+        <div id="keyBox" class="key-box hidden">
+          <div class="key-box-head">
+            <span id="keyBoxTitle" class="key-box-title">DeepSeek API Key</span>
+            <span id="keyBoxStatus" class="key-box-status">未配置</span>
+          </div>
+          <div class="key-box-row">
+            <input id="keyInput" type="password" class="key-input" placeholder="sk-...">
+            <button type="button" id="saveKeyBtn" class="mm-btn mm-btn--sm mm-btn--primary">保存</button>
+            <button type="button" id="clearKeyBtn" class="mm-btn mm-btn--sm mm-btn--ghost hidden">清除</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="rec-tile" aria-label="录音与原话转写列表">
+        <div class="rec-head">
+          <h2 class="rec-title">录音与原话转写</h2>
+          <span id="recBadge" class="rec-count-badge">2 条待处理</span>
+        </div>
+
+        <div id="recPendingList" class="rec-list"></div>
+        <div id="recCleanNote" class="rec-clean-note hidden">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>当前全部录音均已整理完成</span>
+        </div>
+
+        <button type="button" id="toggleDoneRecs" class="rec-collapse-btn">展开已整理录音（4 条）▾</button>
+        <div id="recDoneWrap" class="rec-done-wrap hidden"></div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="memoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle" class="modal-title">同步到工牌待办</h2>
+      <div id="modalOrigin" class="modal-origin"></div>
+      <div class="modal-field">
+        <div class="modal-label-row">
+          <label for="modalInput">工牌待办短句（≤20 汉字）</label>
+          <span id="modalCounter" class="modal-counter">14 / 20 字</span>
+        </div>
+        <input id="modalInput" class="modal-input" maxlength="40">
+      </div>
+      <div id="modalWarn" class="modal-warn hidden">工牌待办已满 10 条，是否替换最早一条已完成项？</div>
+      <div class="modal-foot">
+        <button type="button" id="modalCancel" class="mm-btn mm-btn--sm mm-btn--ghost">取消</button>
+        <button type="button" id="modalConfirm" class="mm-btn mm-btn--sm mm-btn--primary">确认同步</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const props = window.ryugiProps || {}
+  const state = {
+    theme: props.theme || 'daylight',
+    keyConfigured: props.keyConfigured !== false,
+    showKeyBox: Boolean(props.showKeyBox),
+    showPending: props.showPending !== false,
+    showDoneRecordings: Boolean(props.showDoneRecordings),
+    sampleHoverId: props.sampleHoverId || null,
+    editingId: props.editingId || null,
+    modalId: null,
+    items: [
+      {
+        id: 'cap_1',
+        date: '2026-12-08',
+        dayNum: '08',
+        monthLabel: '2026.12 · 周二',
+        time: '15:04',
+        duration: '00:09',
+        text: '下午三点找设计评审闪念原型，重点确认导出 .md 与编辑体验',
+        rawText: '嗯那个下午三点记得找设计过一下闪念模块原型，主要确认一下导出 md 按钮和手动改字顺不顺手。',
+        todoDraft: '三点与设计评审闪念原型',
+        syncedToMemo: false,
+      },
+      {
+        id: 'cap_2',
+        date: '2026-12-08',
+        dayNum: '08',
+        monthLabel: '2026.12 · 周二',
+        time: '11:20',
+        duration: '00:12',
+        text: '同步工牌待办遇到超长闪念时，自动预填 AI 提炼的 20 字以内短句，确认即可写入',
+        rawText: '突然想到一个事儿，工牌待办每条只能显示二十个字嘛，闪念一般都很长，同步过去的时候直接让模型帮我缩成一句话填在框里改一下就行。',
+        todoDraft: '同步待办支持自动提炼短句',
+        syncedToMemo: false,
+      },
+      {
+        id: 'cap_3',
+        date: '2026-12-08',
+        dayNum: '08',
+        monthLabel: '2026.12 · 周二',
+        time: '09:42',
+        duration: '00:05',
+        text: '复核插件包发布前测试清单',
+        rawText: '早上别忘了过一遍插件发版前的测试清单。',
+        todoDraft: '复核插件包发布前测试清单',
+        syncedToMemo: true,
+      },
+      {
+        id: 'cap_4',
+        date: '2026-12-07',
+        dayNum: '07',
+        monthLabel: '2026.12 · 周一',
+        time: '18:35',
+        duration: '00:07',
+        text: '整理本周用户反馈，补充蓝牙配网超时排查日志',
+        rawText: '下班前记一下，把这周几个用户的蓝牙配网超时反馈整理一下，顺便看下日志哪里要补。',
+        todoDraft: '整理蓝牙配网超时反馈日志',
+        syncedToMemo: false,
+      },
+    ],
+    pendingRecs: [
+      {
+        id: 'rec_p1',
+        stamp: '12.08 15:12 · 00:08',
+        status: 'organizing',
+        badge: '整理中',
+        msg: '明天上午先把固件功耗日志整理成表格发群里看一下',
+      },
+      {
+        id: 'rec_p2',
+        stamp: '12.08 14:40 · 00:11',
+        status: 'failed',
+        badge: '转写失败',
+        msg: 'DeepSeek 语音识别超时，可播放原声核对或重试',
+      },
+    ],
+  }
+
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+  function charCols(ch) {
+    const cp = ch.codePointAt(0) || 0
+    return cp >= 0x1100 && (cp <= 0x115F || (cp >= 0x2E80 && cp <= 0xA4CF) || (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFE10 && cp <= 0xFE6F) || (cp >= 0xFF00 && cp <= 0xFF60) || (cp >= 0xFFE0 && cp <= 0xFFE6) || cp >= 0x1F300) ? 2 : 1
+  }
+  function displayCols(str) { let c = 0; for (const ch of String(str || '')) c += charCols(ch); return c }
+  function utf8Bytes(str) { return new TextEncoder().encode(String(str || '')).length }
+
+  function renderInlineMd(mdText) {
+    return esc(mdText)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  }
+
+  let toastTimer = null
+  function showToast(msg) {
+    const el = $('toast')
+    el.textContent = msg
+    el.classList.add('show')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200)
+  }
+
+  function openModal(item, fullWarn = false) {
+    state.modalId = item.id
+    $('modalOrigin').textContent = item.text
+    $('modalInput').value = item.todoDraft || item.text.slice(0, 20)
+    $('modalWarn').classList.toggle('hidden', !fullWarn)
+    updateModalCounter()
+    $('memoModal').classList.remove('hidden')
+  }
+
+  function updateModalCounter() {
+    const val = $('modalInput').value.trim()
+    const cols = displayCols(val)
+    const bytes = utf8Bytes(val)
+    const over = !val || cols > 40 || bytes > 71
+    const el = $('modalCounter')
+    el.textContent = `${Math.ceil(cols / 2)} / 20 字`
+    el.classList.toggle('modal-counter--over', over)
+    $('modalConfirm').disabled = over
+  }
+
+  function playIconSvg() {
+    return `<svg viewBox="0 0 12 12" width="11" height="11" fill="currentColor" aria-hidden="true"><polygon points="3,2 10,6 3,10"/></svg>`
+  }
+
+  function render() {
+    document.documentElement.setAttribute('data-theme', state.theme)
+    $('themeIcon').textContent = state.theme === 'twilight' ? '☾' : '☀'
+    $('themeText').textContent = state.theme === 'twilight' ? '深色' : '浅色'
+
+    $('kpiOrganized').textContent = String(state.items.length)
+
+    $('keyDot').className = `cap-dot ${state.keyConfigured ? '' : 'cap-dot--warn'}`
+    const showKey = state.showKeyBox || !state.keyConfigured
+    $('keyBox').classList.toggle('hidden', !showKey)
+    $('keyBoxTitle').textContent = state.keyConfigured ? 'DeepSeek API Key' : '填写你自己的 API Key'
+    $('keyBoxStatus').textContent = state.keyConfigured ? 'sk-••••8f2a' : '未配置'
+    $('clearKeyBtn').classList.toggle('hidden', !state.keyConfigured)
+
+    const dates = [...new Set(state.items.map((x) => x.date))]
+    $('renderedView').innerHTML = dates.map((d) => {
+      const list = state.items.filter((x) => x.date === d)
+      const head = list[0]
+      return `<section class="day-chapter">
+        <div class="day-rail">
+          <span class="day-num">${esc(head.dayNum)}</span>
+          <span class="day-sub">${esc(head.monthLabel)}</span>
+        </div>
+        <ul class="entry-list">
+          ${list.map((it) => {
+            const isEdit = state.editingId === it.id
+            const sampleHover = state.sampleHoverId === it.id && !isEdit
+            return `<li class="entry-row ${isEdit ? 'is-editing' : ''} ${sampleHover ? 'is-sample-hover' : ''}">
+              <div class="entry-top">
+                <div class="entry-meta-left">
+                  <span class="entry-time">${esc(it.time)}</span>
+                  ${it.syncedToMemo ? `<span class="entry-synced-tag">✓ 已加入待办</span>` : ''}
+                </div>
+                ${isEdit ? '' : `<div class="entry-hover-ops">
+                  ${it.syncedToMemo ? '' : `<button type="button" class="op-pill op-pill--memo" data-to-memo="${esc(it.id)}">同步到待办</button>`}
+                  <button type="button" class="op-pill" data-edit="${esc(it.id)}">编辑</button>
+                  <button type="button" class="op-pill op-pill--danger" data-del="${esc(it.id)}">删除</button>
+                </div>`}
+              </div>
+              ${isEdit
+                ? `<div class="edit-box">
+                    <textarea class="edit-textarea" data-edit-input="${esc(it.id)}">${esc(it.text)}</textarea>
+                    <div class="edit-actions">
+                      <button type="button" class="mm-btn mm-btn--sm mm-btn--ghost" data-edit-cancel>取消</button>
+                      <button type="button" class="mm-btn mm-btn--sm mm-btn--primary" data-edit-save="${esc(it.id)}">保存修改</button>
+                    </div>
+                  </div>`
+                : `<p class="entry-prose" data-prose-edit="${esc(it.id)}" title="点击即可手动修改">${renderInlineMd(it.text)}</p>`}
+            </li>`
+          }).join('')}
+        </ul>
+      </section>`
+    }).join('')
+
+    const activePending = state.showPending ? state.pendingRecs : []
+    const badge = $('recBadge')
+    badge.textContent = activePending.length ? `${activePending.length} 条待处理` : `${state.items.length} 条已整理`
+    badge.className = `rec-count-badge ${activePending.some((r) => r.status === 'failed') ? 'rec-count-badge--alert' : ''}`
+
+    $('recPendingList').classList.toggle('hidden', !activePending.length)
+    $('recCleanNote').classList.toggle('hidden', activePending.length > 0)
+    $('recPendingList').innerHTML = activePending.map((r) => {
+      const isErr = r.status === 'failed'
+      return `<div class="rec-item ${isErr ? 'rec-item--err' : ''}">
+        <div class="rec-item-top">
+          <button type="button" class="play-btn" data-play="${esc(r.id)}" aria-label="播放原声">${playIconSvg()}</button>
+          <span class="rec-stamp">${esc(r.stamp)}</span>
+          <span class="rec-tag ${isErr ? 'rec-tag--err' : 'rec-tag--busy'}">${esc(r.badge)}</span>
+        </div>
+        <p class="rec-raw">${esc(r.msg)}</p>
+        <div class="rec-foot-bar">
+          ${isErr ? `<button type="button" class="op-pill op-pill--memo" data-retry="${esc(r.id)}">重试</button>` : ''}
+          <button type="button" class="op-pill" data-export-wav>导出 WAV</button>
+          <button type="button" class="op-pill op-pill--danger" data-del-pending="${esc(r.id)}">删除</button>
+        </div>
+      </div>`
+    }).join('')
+
+    $('toggleDoneRecs').textContent = state.showDoneRecordings
+      ? `收起已整理录音（${state.items.length} 条）▴`
+      : `展开已整理录音（${state.items.length} 条）▾`
+    $('recDoneWrap').classList.toggle('hidden', !state.showDoneRecordings)
+    $('recDoneWrap').innerHTML = state.showDoneRecordings ? state.items.map((it, idx) => `
+      <div class="rec-item">
+        <div class="rec-item-top">
+          <button type="button" class="play-btn" data-play="${esc(it.id)}" aria-label="播放原声">${playIconSvg()}</button>
+          <span class="rec-stamp">${esc(it.date.slice(5).replace('-', '.'))} ${esc(it.time)} · ${esc(it.duration)}</span>
+          <span class="rec-tag rec-tag--ok">已整理</span>
+        </div>
+        <p class="rec-raw">${esc(it.rawText)}</p>
+        <div class="rec-foot-bar">
+          <div class="rec-track"><div class="rec-track-fill ${idx === 0 ? 'rec-track-fill--sample' : ''}"></div></div>
+          <button type="button" class="op-pill" data-retry="${esc(it.id)}">重整理</button>
+          <button type="button" class="op-pill" data-export-wav>WAV</button>
+        </div>
+      </div>
+    `).join('') : ''
+  }
+
+  $('themeToggle').onclick = () => { state.theme = state.theme === 'daylight' ? 'twilight' : 'daylight'; render() }
+  $('keyToggleBtn').onclick = () => { state.showKeyBox = !state.showKeyBox; render() }
+  $('toggleDoneRecs').onclick = () => { state.showDoneRecordings = !state.showDoneRecordings; render() }
+  $('saveKeyBtn').onclick = () => {
+    if (!$('keyInput').value.trim()) return showToast('请输入 DeepSeek API Key')
+    state.keyConfigured = true; state.showKeyBox = false; $('keyInput').value = ''; render(); showToast('语音 Key 已保存')
+  }
+  $('clearKeyBtn').onclick = () => { state.keyConfigured = false; state.showKeyBox = true; render(); showToast('已清除语音 Key') }
+  $('exportMdBtn').onclick = () => showToast('已导出 capsules.md')
+  $('pullBtn').onclick = () => showToast('已通知工牌上传闪念录音')
+
+  $('renderedView').addEventListener('click', (e) => {
+    const prose = e.target.closest('[data-prose-edit]')
+    if (prose) {
+      state.editingId = prose.dataset.proseEdit
+      render()
+      const ta = document.querySelector(`[data-edit-input="${state.editingId}"]`)
+      ta?.focus()
+      return
+    }
+    const btn = e.target.closest('button')
+    if (!btn) return
+    if (btn.dataset.edit) {
+      state.editingId = btn.dataset.edit
+      render()
+      document.querySelector(`[data-edit-input="${state.editingId}"]`)?.focus()
+      return
+    }
+    if (btn.dataset.editCancel !== undefined) { state.editingId = null; return render() }
+    if (btn.dataset.editSave) {
+      const id = btn.dataset.editSave
+      const input = document.querySelector(`[data-edit-input="${id}"]`)
+      const val = input ? input.value.trim() : ''
+      if (val) { const it = state.items.find((x) => x.id === id); if (it) it.text = val }
+      state.editingId = null; render(); return showToast('已保存修改并更新 capsules.md')
+    }
+    if (btn.dataset.toMemo) {
+      const it = state.items.find((x) => x.id === btn.dataset.toMemo)
+      if (!it) return
+      if (displayCols(it.text) <= 40 && utf8Bytes(it.text) <= 71) {
+        it.syncedToMemo = true; render(); return showToast('已同步到工牌待办')
+      }
+      return openModal(it, false)
+    }
+    if (btn.dataset.del) {
+      state.items = state.items.filter((x) => x.id !== btn.dataset.del)
+      render(); return showToast('已删除闪念并更新 capsules.md')
+    }
+  })
+
+  document.querySelector('.rec-tile').addEventListener('click', (e) => {
+    const btn = e.target.closest('button')
+    if (!btn) return
+    if (btn.dataset.play) return showToast('开始播放原声 WAV')
+    if (btn.dataset.retry) return showToast('已重新发起转写整理')
+    if (btn.dataset.exportWav !== undefined) return showToast('已开始下载 WAV 原声')
+    if (btn.dataset.delPending) {
+      state.pendingRecs = state.pendingRecs.filter((x) => x.id !== btn.dataset.delPending)
+      render(); return showToast('已删除该条录音')
+    }
+  })
+
+  $('modalInput').addEventListener('input', updateModalCounter)
+  $('modalCancel').onclick = () => $('memoModal').classList.add('hidden')
+  $('modalConfirm').onclick = () => {
+    const it = state.items.find((x) => x.id === state.modalId)
+    if (it) it.syncedToMemo = true
+    $('memoModal').classList.add('hidden')
+    render(); showToast('已同步到工牌待办')
+  }
+
+  render()
+  if (props.modal === 'long') openModal(state.items[0], true)
+})()
+</script>
+</body>
+</html>
