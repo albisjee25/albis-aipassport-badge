@@ -60,8 +60,8 @@ function renderEditors() {
   $('panelSub').classList.toggle('hidden', state.tab !== 'sub')
   $('panelCapsules').classList.toggle('hidden', !isCaps)
   $('pvSwitch').classList.toggle('hidden', state.tab !== 'sub')
-  document.querySelector('.preview-col')?.classList.toggle('hidden', isCaps)
-  document.querySelector('.workspace')?.classList.toggle('workspace--capsules', isCaps)
+  document.querySelector('.preview-col').classList.toggle('hidden', isCaps)
+  document.querySelector('.workspace').classList.toggle('workspace--capsules', isCaps)
   document.querySelectorAll('#pvSwitch button').forEach((b) => b.classList.toggle('is-active', b.dataset.pv === state.pvTab))
 
   if (state.pairing.length) {

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/admin.css">
+<link rel="stylesheet" href="/assets/capsules.css">
 <script>
 (() => {
   const q = new URLSearchParams(location.search).get('theme');
@@ -210,26 +211,95 @@
       </section>
     </div>
 
-    <div id="panelCapsules" class="editor-col hidden">
-      <section class="mm-card mm-card--lead">
-        <div class="card-head">
-          <div class="cap-head-meta">
-            <h2 class="mm-title"><span class="mm-marker">闪念录音</span></h2>
-            <span id="capCountBadge" class="mm-meta">0 条 WAV</span>
+    <div id="panelCapsules" class="bento-stage hidden">
+      <article class="note-card" aria-label="整理后的闪念清单卡片">
+        <header class="note-card-head">
+          <h1 class="note-title"><span class="mm-marker">闪念清单</span></h1>
+          <button type="button" id="exportMdBtn" class="icon-btn icon-btn--lead">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>导出 .md</span>
+          </button>
+        </header>
+        <div id="renderedView" class="note-paper"></div>
+      </article>
+
+      <aside class="bento-side" aria-label="录音同步与原话转写">
+        <section class="sync-tile" aria-label="工牌闪念状态与密钥">
+          <div class="kpi-row">
+            <div class="kpi-cell">
+              <span id="kpiOrganized" class="kpi-num">0</span>
+              <span class="kpi-label">已整理闪念</span>
+            </div>
+            <div class="kpi-cell">
+              <span id="kpiDevicePending" class="kpi-num">0</span>
+              <span class="kpi-label">工牌待传录音</span>
+            </div>
           </div>
-          <div class="cap-head-meta">
-            <span class="cap-spec-pill">16 kHz · WAV 原声</span>
-            <button type="button" id="capPullBtn" class="mm-btn mm-btn--sm mm-btn--tint">立即拉取</button>
+
+          <div class="tile-actions">
+            <button type="button" id="pullBtn" class="icon-btn icon-btn--lead">立即拉取</button>
+            <button type="button" id="keyToggleBtn" class="icon-btn">
+              <span id="keyDot" class="cap-dot"></span>
+              <span>语音 Key</span>
+            </button>
           </div>
-        </div>
-        <div id="capList"></div>
-      </section>
+
+          <div id="keyBox" class="key-box hidden">
+            <div class="key-box-head">
+              <span id="keyBoxTitle" class="key-box-title">DeepSeek API Key</span>
+              <span id="keyBoxStatus" class="key-box-status">未配置</span>
+            </div>
+            <div class="key-box-row">
+              <input id="keyInput" type="password" class="key-input" placeholder="sk-...">
+              <button type="button" id="saveKeyBtn" class="mm-btn mm-btn--sm mm-btn--primary">保存</button>
+              <button type="button" id="clearKeyBtn" class="mm-btn mm-btn--sm mm-btn--ghost hidden">清除</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="rec-tile" aria-label="录音与原话转写列表">
+          <div class="rec-head">
+            <h2 class="rec-title">录音与原话转写</h2>
+            <span id="recBadge" class="rec-count-badge">0 条待处理</span>
+          </div>
+
+          <div id="recPendingList" class="rec-list"></div>
+          <div id="recCleanNote" class="rec-clean-note hidden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>当前全部录音均已整理完成</span>
+          </div>
+
+          <button type="button" id="toggleDoneRecs" class="rec-collapse-btn hidden">展开已整理录音（0 条）▾</button>
+          <div id="recDoneWrap" class="rec-done-wrap hidden"></div>
+          <audio id="capAudio" class="hidden" preload="metadata"></audio>
+        </section>
+      </aside>
     </div>
   </main>
+
+  <div id="memoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle" class="modal-title">同步到工牌待办</h2>
+      <div id="modalOrigin" class="modal-origin"></div>
+      <div class="modal-field">
+        <div class="modal-label-row">
+          <label for="modalInput">工牌待办短句（≤20 汉字）</label>
+          <span id="modalCounter" class="modal-counter">0 / 20 字</span>
+        </div>
+        <input id="modalInput" class="modal-input" maxlength="40">
+      </div>
+      <div id="modalWarn" class="modal-warn hidden">工牌待办已满 10 条，是否替换最早一条已完成项？</div>
+      <div class="modal-foot">
+        <button type="button" id="modalCancel" class="mm-btn mm-btn--sm mm-btn--ghost">取消</button>
+        <button type="button" id="modalConfirm" class="mm-btn mm-btn--sm mm-btn--primary">确认同步</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script src="/assets/preview.js"></script>
   <script src="/assets/admin.js"></script>
+  <script src="/assets/capsules-ui.js"></script>
 </body>
 </html>

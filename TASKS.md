@@ -56,7 +56,7 @@
   - 审查记录 / 未决问题：无
 
 ### 阶段 6：闪念 Bento 工作台 UI 实现（对应 PRD 第 3.1 / 3.3 / 3.4 / 4 / 5 节）
-- [ ] **T06**：实现非对称双栏 Bento 闪念工作台（`assets/capsules.css`、`assets/capsules-ui.js`、`admin.html`）并同步 `e2e.test.js` 文案断言
+- [x] **T06**：实现非对称双栏 Bento 闪念工作台（`assets/capsules.css`、`assets/capsules-ui.js`、`admin.html`）并同步 `e2e.test.js` 文案断言
   - 对应 AC：`AC-01`, `AC-03`, `AC-04`, `AC-05`, `AC-06`, `AC-07`, `AC-08`, `AC-09`, `AC-10`, `AC-12`
   - 涉及模块（`TechStack.md`）：`admin.html`、`assets/capsules.css`、`assets/capsules-ui.js`、`assets/admin.js`、`test/e2e.test.js`
   - 要点：1:1 还原 `prototype/workbench.html` 与 `PRD.md` 第 5 节锁定文案（统一使用 `导出 WAV`、`立即拉取`、`语音 Key`、`导出 .md`、`同步到待办`、`已加入待办`；`.rec-track-fill` 不加 `transition: width`）：切「闪念」隐藏 `.preview-col` 居中展开 Bento 双栏，切回即恢复；左栏瑞士手记风「闪念清单」卡（唯一 `.mm-marker`、顶眉仅留「导出 .md」、安全 Markdown 渲染、点击正文或「编辑」原地多行修改保存、同步到待办、删除）；右上晴空蓝收音 KPI 与语音 Key 卡（即时保存/脱敏/清除）；右下独立「录音与原话转写」卡（默认只露未处理/处理中/失败/无语音，已整理默认折叠收起并支持展开回听/导出 WAV/重整理）；同步待办弹窗（双边界计数 + 满 10 条替换确认）与 `state.profile.memos` 实时联动；同步更新 `test/e2e.test.js:210-211` 旧文案断言。

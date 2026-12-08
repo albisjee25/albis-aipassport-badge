@@ -212,8 +212,10 @@ test('闪念胶囊上传 ADPCM → 转存 WAV → 拉取列表与播放 → 删�
     assert.equal(del.json.capsules.length, 0)
 
     const html = await (await fetch(`${app.base}/`)).text()
-    assert.ok(html.includes('闪念录音'))
-    assert.ok(html.includes('16 kHz · WAV 原声'))
+    assert.ok(html.includes('闪念清单'))
+    assert.ok(html.includes('录音与原话转写'))
+    assert.ok(html.includes('导出 .md'))
+    assert.ok(html.includes('/assets/capsules-ui.js'))
   } finally { await app.close() }
 })
 
