@@ -48,7 +48,7 @@
   - 审查记录 / 未决问题：无
 
 ### 阶段 5：既有 Web 后台静态拆分（对应 PRD 第 3.1 / 全局红线）
-- [ ] **T05**：将 `admin.html` 既有样式与脚本拆分为 `assets/admin.css`、`assets/preview.js`、`assets/admin.js`
+- [x] **T05**：将 `admin.html` 既有样式与脚本拆分为 `assets/admin.css`、`assets/preview.js`、`assets/admin.js`
   - 对应 AC：`AC-01`, `AC-12`
   - 涉及模块（`TechStack.md`）：`admin.html`、`assets/admin.css`、`assets/preview.js`、`assets/admin.js`
   - 要点：按职责拆分使每个文件均 `<= 1000` 行，消除存量空 `catch {}`；抽离 `assets/admin.css` 时剔除旧 `.cap-*` 样式（尤其 `.cap-fill` 的 `transition: width` 以过审 `validate.mjs` R10），`assets/admin.js` 对闪念渲染钩子采用可选调用（`window.renderCapsules?.()` / `window.refreshCapsules?.()`），`admin.html` 暂留旧 `#panelCapsules` 过渡节点保 T05 `test/e2e.test.js` 全绿；确保「工牌」「名片与便签」两个既有 Tab 逻辑与 1:1 预览表现完全零回归，并通过 `validate.mjs` 合规校验。
