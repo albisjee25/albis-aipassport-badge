@@ -24,7 +24,7 @@
   - 审查记录 / 未决问题：无
 
 ### 阶段 2：闪念持久化与 Markdown 编译器（对应 PRD 第 3.2 / 3.3 节）
-- [ ] **T02**：扩展 `lib/capsules.js` 元数据模型、孤儿恢复、删除竞态防护与 `capsules.md` 编译
+- [x] **T02**：扩展 `lib/capsules.js` 元数据模型、孤儿恢复、删除竞态防护与 `capsules.md` 编译
   - 对应 AC：`AC-03`, `AC-04`, `AC-05`, `AC-06`, `AC-12`
   - 涉及模块（`TechStack.md`）：`lib/capsules.js`、`test/capsules.test.js`
   - 要点：兼容旧 `index.json`（缺失 `status` 补 `pending`）；启动时将遗留 `transcribing`/`organizing` 孤儿重置为 `failed`（保留 `rawText`）；`updateEntry()` 校验 ID 仍存在防删除复活竞态；实现 `updateText(id, text)`、`markSyncedToMemo(id, memoText)`、`buildMarkdown(items, { date })`、`buildDays(items)` 并同步原子写入 `capsules.md`；消除既有空 `catch {}`。
