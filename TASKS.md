@@ -64,7 +64,7 @@
   - 审查记录 / 未决问题：无
 
 ### 阶段 7：全链路 E2E 补齐与真实渲染交互自验证（对应 PRD 第 6 节）
-- [ ] **T07**：补齐闪念全链路 E2E 测试并启动 `scripts/dev-server.mjs` 完成真实视口渲染与交互自检
+- [x] **T07**：补齐闪念全链路 E2E 测试并启动 `scripts/dev-server.mjs` 完成真实视口渲染与交互自检
   - 对应 AC：`AC-01` ~ `AC-12`
   - 涉及模块（`TechStack.md`）：`test/e2e.test.js`、`scripts/dev-server.mjs`
   - 要点：在 `test/e2e.test.js` 覆盖完整异步转写整理、语音 Key 脱敏读写、Markdown 导出/编辑/删除、待办直达/超长/满 10 条替换与拦截、`badge_capsules`、`assets` 路由及 `client.test.js` 零回归；实启 `dev-server.mjs` 在桌面（1280×800）与移动（390×844）视口、Daylight/Twilight 双主题下验证全部 UI 与交互链路。

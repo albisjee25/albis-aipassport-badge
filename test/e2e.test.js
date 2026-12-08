@@ -216,6 +216,13 @@ test('闪念胶囊上传 ADPCM → 转存 WAV → 拉取列表与播放 → 删�
     assert.ok(html.includes('录音与原话转写'))
     assert.ok(html.includes('导出 .md'))
     assert.ok(html.includes('/assets/capsules-ui.js'))
+
+    for (const asset of ['/assets/admin.css', '/assets/capsules.css', '/assets/preview.js', '/assets/admin.js', '/assets/capsules-ui.js']) {
+      const r = await fetch(`${app.base}${asset}`)
+      assert.equal(r.status, 200, asset)
+    }
+    assert.equal((await fetch(`${app.base}/assets/../package.json`)).status, 404)
+    assert.equal((await fetch(`${app.base}/assets/unknown.js`)).status, 404)
   } finally { await app.close() }
 })
 
@@ -309,6 +316,51 @@ test('语音 Key 脱敏设置、异步转写整理、Markdown 导出、编辑、
 
     const toolRes = await app.tools.badge_capsules.execute({ date: '2026-12-08', limit: 5 })
     assert.ok(toolRes.includes('下午三点评审闪念原型（已改）'))
+
+    // 按日导出、空正文 400、不存在 ID 404、清除 Key 脱敏回退
+    const dayMd = await (await fetch(`${app.base}/api/capsules/markdown?date=2026-12-08`)).text()
+    assert.ok(dayMd.startsWith('## 2026-12-08'))
+    assert.equal(dayMd.includes('# 闪念清单'), false)
+    assert.equal((await app.call(`/api/capsules/${encodeURIComponent(upJson.id)}`, { method: 'PATCH', body: { text: '  ' } })).status, 400)
+    assert.equal((await app.call('/api/capsules/non_existent_id', { method: 'PATCH', body: { text: 'abc' } })).status, 404)
+
+    const clearedKey = await app.call('/api/capsules/settings', {
+      method: 'PUT',
+      headers: { 'X-CB-Local': '1' },
+      body: { apiKey: '' },
+    })
+    assert.equal(clearedKey.status, 200)
+    assert.equal(clearedKey.json.apiKeyStatus.configured, false)
+    assert.equal(clearedKey.json.apiKeyStatus.source, 'none')
+
+    // 缺少 Key 上传失败保留原声，补 Key 后重试恢复 ready
+    const upFail = await fetch(`${app.base}/api/device/capsules`, {
+      method: 'POST',
+      headers: { 'X-Device-Token': token, 'Content-Type': 'application/octet-stream', 'X-Capsule-Id': '33', 'X-Capsule-Ts': String(ts + 120) },
+      body: Buffer.alloc(800, 0x44),
+    })
+    const failId = (await upFail.json()).id
+    let failedItem = null
+    for (let i = 0; i < 40; i++) {
+      const listRes = await app.call('/api/capsules')
+      failedItem = listRes.json.capsules.find((c) => c.id === failId)
+      if (failedItem?.status === 'failed') break
+      await new Promise((r) => setTimeout(r, 20))
+    }
+    assert.equal(failedItem?.status, 'failed')
+    assert.ok(failedItem?.error.includes('未配置 DeepSeek API Key'))
+
+    await app.call('/api/capsules/settings', { method: 'PUT', headers: { 'X-CB-Local': '1' }, body: { apiKey: 'sk-e2e-retry' } })
+    const retryOk = await app.call(`/api/capsules/${encodeURIComponent(failId)}/retry`, { method: 'POST', body: {} })
+    assert.equal(retryOk.status, 200)
+    let recovered = null
+    for (let i = 0; i < 40; i++) {
+      const listRes = await app.call('/api/capsules')
+      recovered = listRes.json.capsules.find((c) => c.id === failId)
+      if (recovered?.status === 'ready') break
+      await new Promise((r) => setTimeout(r, 20))
+    }
+    assert.equal(recovered?.status, 'ready')
 
     // /retry 测试：正常重入队 + 活跃中 409 冲突
     const retry1 = await app.call(`/api/capsules/${encodeURIComponent(upJson.id)}/retry`, {
