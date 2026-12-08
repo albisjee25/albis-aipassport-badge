@@ -4,20 +4,25 @@ import assert from 'node:assert/strict'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { CapsuleAI, createApiKeyResolver } from '../lib/capsule-ai.js'
 import { CapsuleStore } from '../lib/capsules.js'
 import { Pairing } from '../lib/pairing.js'
 import { startServer } from '../lib/server.js'
+import { SettingsStore } from '../lib/settings.js'
 import { Store } from '../lib/store.js'
 import { registerTools } from '../lib/tools.js'
 
 const quiet = { info() {}, warn() {}, error() {} }
 
-async function boot() {
+async function boot({ fetchImpl } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'cb-e2e-'))
   const store = new Store({ dir })
-  const capsules = new CapsuleStore({ dir })
+  const capsules = new CapsuleStore({ dir, log: quiet })
+  const settings = new SettingsStore({ dir, log: quiet })
+  const keyResolver = createApiKeyResolver({ settings, log: quiet })
+  const capsuleAi = new CapsuleAI({ capsules, keyResolver, fetchImpl, log: quiet })
   const pairing = new Pairing({ file: join(dir, 'devices.json'), log: quiet })
-  const server = await startServer({ store, pairing, capsules, port: 0, host: '127.0.0.1', log: quiet })
+  const server = await startServer({ store, pairing, capsules, settings, capsuleAi, keyResolver, port: 0, host: '127.0.0.1', log: quiet })
   const port = server.address().port
   const base = `http://127.0.0.1:${port}`
   const call = async (path, { method = 'GET', body, headers = {} } = {}) => {
@@ -25,8 +30,8 @@ async function boot() {
     return { status: r.status, headers: r.headers, json: await r.json().catch(() => null) }
   }
   const tools = {}
-  registerTools({ tools: { register: (def) => { tools[def.name] = def } } }, { store, port })
-  return { store, capsules, pairing, server, port, base, call, tools, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(r) }) }
+  registerTools({ tools: { register: (def) => { tools[def.name] = def } } }, { store, capsules, port })
+  return { store, capsules, settings, capsuleAi, pairing, server, port, base, call, tools, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(r) }) }
 }
 
 async function pair(app) {
@@ -209,5 +214,189 @@ test('闪念胶囊上传 ADPCM → 转存 WAV → 拉取列表与播放 → 删�
     const html = await (await fetch(`${app.base}/`)).text()
     assert.ok(html.includes('闪念录音'))
     assert.ok(html.includes('16 kHz · WAV 原声'))
+  } finally { await app.close() }
+})
+
+test('语音 Key 脱敏设置、异步转写整理、Markdown 导出、编辑、重试与 badge_capsules', async () => {
+  let asrDelayResolve
+  const fetchImpl = async (url) => {
+    if (url.endsWith('/v1/tools/asr')) {
+      if (asrDelayResolve) await new Promise((r) => { asrDelayResolve = r })
+      return new Response(JSON.stringify({ text: '嗯下午三点找设计评审闪念原型' }), { status: 200 })
+    }
+    return new Response(JSON.stringify({
+      choices: [{
+        message: {
+          content: JSON.stringify({
+            text: '下午三点找设计评审闪念原型',
+            todoDraft: '三点与设计评审闪念原型',
+          }),
+        },
+      }],
+    }), { status: 200 })
+  }
+
+  const app = await boot({ fetchImpl })
+  try {
+    // 缺少 X-CB-Local 头返回 403
+    const noHdr = await app.call('/api/capsules/settings', { method: 'PUT', body: { apiKey: 'sk-test-123456' } })
+    assert.equal(noHdr.status, 403)
+
+    const putKey = await app.call('/api/capsules/settings', {
+      method: 'PUT',
+      headers: { 'X-CB-Local': '1' },
+      body: { apiKey: 'sk-e2e-abc9876' },
+    })
+    assert.equal(putKey.status, 200)
+    assert.equal(putKey.json.apiKeyStatus.configured, true)
+    assert.equal(putKey.json.apiKeyStatus.source, 'settings')
+    assert.equal(putKey.json.apiKeyStatus.masked, 'sk-••••9876')
+    assert.equal(JSON.stringify(putKey.json).includes('abc9876'), false)
+
+    // 空状态 badge_capsules 与 markdown 下载
+    const emptyTool = await app.tools.badge_capsules.execute({})
+    assert.ok(emptyTool.includes('暂无已整理的闪念清单'))
+
+    const token = await pair(app)
+    const ts = Math.floor(new Date(2026, 11, 8, 15, 4, 0).getTime() / 1000)
+    const up = await fetch(`${app.base}/api/device/capsules`, {
+      method: 'POST',
+      headers: {
+        'X-Device-Token': token,
+        'Content-Type': 'application/octet-stream',
+        'X-Capsule-Id': '31',
+        'X-Capsule-Ts': String(ts),
+        'X-Capsule-Duration-Ms': '3200',
+      },
+      body: Buffer.alloc(1600, 0x22),
+    })
+    assert.equal(up.status, 200)
+    const upJson = await up.json()
+    assert.equal(upJson.ok, true)
+
+    // 等待异步转写整理完成
+    let readyItem = null
+    for (let i = 0; i < 40; i++) {
+      const listRes = await app.call('/api/capsules')
+      readyItem = listRes.json.capsules.find((c) => c.id === upJson.id)
+      if (readyItem?.status === 'ready') break
+      await new Promise((r) => setTimeout(r, 20))
+    }
+    assert.equal(readyItem?.status, 'ready')
+    assert.equal(readyItem?.text, '下午三点找设计评审闪念原型')
+
+    // Markdown 导出与非法日期 400
+    const badDate = await app.call('/api/capsules/markdown?date=2026-13-99')
+    assert.equal(badDate.status, 400)
+    const mdRes = await fetch(`${app.base}/api/capsules/markdown?download=1`)
+    assert.equal(mdRes.status, 200)
+    assert.ok((mdRes.headers.get('content-disposition') || '').includes('capsules.md'))
+    const mdText = await mdRes.text()
+    assert.ok(mdText.includes('# 闪念清单'))
+    assert.ok(mdText.includes('## 2026-12-08'))
+    assert.ok(mdText.includes('- **15:04** 下午三点找设计评审闪念原型'))
+
+    // 编辑保存与 badge_capsules 查询
+    const patched = await app.call(`/api/capsules/${encodeURIComponent(upJson.id)}`, {
+      method: 'PATCH',
+      body: { text: '下午三点评审闪念原型（已改）' },
+    })
+    assert.equal(patched.status, 200)
+    assert.equal(patched.json.entry.text, '下午三点评审闪念原型（已改）')
+    assert.ok(patched.json.markdown.includes('下午三点评审闪念原型（已改）'))
+
+    const toolRes = await app.tools.badge_capsules.execute({ date: '2026-12-08', limit: 5 })
+    assert.ok(toolRes.includes('下午三点评审闪念原型（已改）'))
+
+    // /retry 测试：正常重入队 + 活跃中 409 冲突
+    const retry1 = await app.call(`/api/capsules/${encodeURIComponent(upJson.id)}/retry`, {
+      method: 'POST',
+      body: { forceAsr: true },
+    })
+    assert.equal(retry1.status, 200)
+    // ASR 挂起时第二条录音在活跃队列中，retry 应返回 409
+    asrDelayResolve = true
+    const up2 = await fetch(`${app.base}/api/device/capsules`, {
+      method: 'POST',
+      headers: {
+        'X-Device-Token': token,
+        'Content-Type': 'application/octet-stream',
+        'X-Capsule-Id': '32',
+        'X-Capsule-Ts': String(ts + 60),
+      },
+      body: Buffer.alloc(800, 0x33),
+    })
+    const id2 = (await up2.json()).id
+    await new Promise((r) => setTimeout(r, 10))
+    const conflict = await app.call(`/api/capsules/${encodeURIComponent(id2)}/retry`, { method: 'POST', body: {} })
+    assert.equal(conflict.status, 409)
+    if (typeof asrDelayResolve === 'function') asrDelayResolve()
+    asrDelayResolve = null
+  } finally { await app.close() }
+})
+
+test('同步到工牌待办：直达、超长拦截与确认、满 10 条替换已完成与全未完成拒绝', async () => {
+  const app = await boot()
+  try {
+    const ts = Math.floor(new Date(2026, 11, 8, 16, 0, 0).getTime() / 1000)
+    const shortCap = app.capsules.addFromAdpcm({ deviceCapId: 41, ts, adpcmBuf: Buffer.alloc(400, 0x11) }).entry
+    app.capsules.updateEntry(shortCap.id, { status: 'ready', text: '复核发版清单' })
+
+    const longCap = app.capsules.addFromAdpcm({ deviceCapId: 42, ts: ts + 60, adpcmBuf: Buffer.alloc(400, 0x12) }).entry
+    app.capsules.updateEntry(longCap.id, {
+      status: 'ready',
+      text: '这是一条明显超过二十个汉字长度限制的闪念整理正文需要通过弹窗短句确认后再同步到工牌待办',
+      todoDraft: '确认超长闪念待办短句',
+    })
+
+    // ≤40 列且 ≤71 字节直达写入并按星标归一化
+    app.store.update({ memos: [{ text: '普通待办', done: false, star: false }, { text: '星标待办', done: false, star: true }] })
+    const direct = await app.call(`/api/capsules/${encodeURIComponent(shortCap.id)}/to-memo`, { method: 'POST', body: {} })
+    assert.equal(direct.status, 200)
+    assert.equal(direct.json.entry.syncedToMemo, true)
+    assert.equal(direct.json.profile.memos[0].star, true)
+    assert.ok(direct.json.profile.memos.some((m) => m.text === '复核发版清单'))
+
+    // 超长不传 text 返回 400；传合法短句成功写入
+    const over = await app.call(`/api/capsules/${encodeURIComponent(longCap.id)}/to-memo`, { method: 'POST', body: {} })
+    assert.equal(over.status, 400)
+    const confirmed = await app.call(`/api/capsules/${encodeURIComponent(longCap.id)}/to-memo`, {
+      method: 'POST',
+      body: { text: '确认超长闪念待办短句' },
+    })
+    assert.equal(confirmed.status, 200)
+    assert.equal(confirmed.json.entry.syncedToMemo, true)
+
+    // 填满 10 条（含 1 条已完成）-> 409 MEMO_FULL_HAS_DONE -> replaceDone: true 成功替换
+    const tenWithDone = Array.from({ length: 9 }, (_, i) => ({ text: `未完成${i}`, done: false, star: false }))
+    tenWithDone.push({ text: '已完成旧项', done: true, star: false })
+    app.store.update({ memos: tenWithDone })
+
+    const fullHasDone = await app.call(`/api/capsules/${encodeURIComponent(shortCap.id)}/to-memo`, {
+      method: 'POST',
+      body: { text: '新写入替换项' },
+    })
+    assert.equal(fullHasDone.status, 409)
+    assert.equal(fullHasDone.json.code, 'MEMO_FULL_HAS_DONE')
+
+    const replaced = await app.call(`/api/capsules/${encodeURIComponent(shortCap.id)}/to-memo`, {
+      method: 'POST',
+      body: { text: '新写入替换项', replaceDone: true },
+    })
+    assert.equal(replaced.status, 200)
+    assert.equal(replaced.json.profile.memos.length, 10)
+    assert.equal(replaced.json.profile.memos.some((m) => m.text === '已完成旧项'), false)
+    assert.equal(replaced.json.profile.memos.some((m) => m.text === '新写入替换项'), true)
+
+    // 10 条全未完成 -> 409 MEMO_FULL_ALL_OPEN，未完成零丢失
+    const tenOpen = Array.from({ length: 10 }, (_, i) => ({ text: `阻塞项${i}`, done: false, star: false }))
+    app.store.update({ memos: tenOpen })
+    const allOpen = await app.call(`/api/capsules/${encodeURIComponent(shortCap.id)}/to-memo`, {
+      method: 'POST',
+      body: { text: '不应覆盖', replaceDone: true },
+    })
+    assert.equal(allOpen.status, 409)
+    assert.equal(allOpen.json.code, 'MEMO_FULL_ALL_OPEN')
+    assert.equal(app.store.profile.memos.length, 10)
   } finally { await app.close() }
 })

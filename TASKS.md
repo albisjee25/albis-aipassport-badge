@@ -40,7 +40,7 @@
   - 审查记录 / 未决问题：无
 
 ### 阶段 4：HTTP 接口契约、入口装配与对话工具（对应 PRD 第 3.2 / 3.3 / 3.4 / 3.5 节）
-- [ ] **T04**：扩展 `lib/server.js` 与 `lib/tools.js`（`badge_capsules`），并完成 `index.js` 与 `scripts/dev-server.mjs` 装配
+- [x] **T04**：扩展 `lib/server.js` 与 `lib/tools.js`（`badge_capsules`），并完成 `index.js` 与 `scripts/dev-server.mjs` 装配
   - 对应 AC：`AC-02`, `AC-04`, `AC-05`, `AC-06`, `AC-07`, `AC-08`, `AC-09`, `AC-10`, `AC-11`, `AC-12`
   - 涉及模块（`TechStack.md`）：`lib/server.js`、`lib/tools.js`、`index.js`、`scripts/dev-server.mjs`、`test/e2e.test.js`
   - 要点：`POST /api/device/capsules` 落盘即返 200 后异步入队；`GET /api/capsules` 补全 `markdown`/`days`/`apiKeyStatus`；新增 `PUT /api/capsules/settings`、`GET /api/capsules/markdown`、`PATCH /api/capsules/:id`、`POST /api/capsules/:id/retry`（活跃队列判 409）、`POST /api/capsules/:id/to-memo`（双边界校验 + 10 条满 `MEMO_FULL_HAS_DONE`/`MEMO_FULL_ALL_OPEN` 409 冲突处理 + `nudgeDevice()`）；白名单路由 `/assets/*.css|js`；`lib/tools.js` 注册只读 `badge_capsules`；`index.js`（`inject`、`Config.apiKey` `role('secret')`、消除空 `catch`）与 `scripts/dev-server.mjs` 一次装配闭环；`client.js` 保持零改动。
