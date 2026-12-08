@@ -7,6 +7,7 @@ import { CapsuleAI, createApiKeyResolver } from '../lib/capsule-ai.js'
 import { CapsuleStore } from '../lib/capsules.js'
 import { LIMITS, displayCols } from '../lib/profile.js'
 import { SettingsStore } from '../lib/settings.js'
+import { inject as pluginInject } from '../index.js'
 
 const quiet = { info() {}, warn() {}, error() {} }
 
@@ -55,6 +56,19 @@ test('createApiKeyResolver 按 settings -> config -> credentials 解析，支持
     resolver.invalidate()
     r = await resolver.resolve()
     assert.equal(credCalls, 3)
+
+    // credentials 返回 { value } 对象形态也应正确解析
+    const rObj = createApiKeyResolver({
+      settings: new SettingsStore({ dir: mkdtempSync(join(tmpdir(), 'cb-key-obj-')) }),
+      config: {},
+      ctx: { credentials: { resolve: async () => ({ value: '  sk-obj-9876  ' }) } },
+      log: quiet,
+    })
+    assert.deepEqual(await rObj.resolve(), { key: 'sk-obj-9876', source: 'credentials' })
+
+    // index.js inject 必须为 Cordis v4 数组声明
+    assert.equal(Array.isArray(pluginInject), true)
+    assert.deepEqual(pluginInject, ['tools', 'llm', 'credentials'])
 
     // credentials 返回空时返回 none，绝不读 process.env
     const rEmpty = createApiKeyResolver({

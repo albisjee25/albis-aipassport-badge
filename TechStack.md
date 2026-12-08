@@ -35,7 +35,7 @@
 
 ```text
 badge-harness-plugin/
-├── index.js                 # 插件入口：inject = { required: ['tools'], optional: ['llm', 'credentials'] }，Config 增 apiKey(secret)，装配 Settings + CapsuleStore + CapsuleAI
+├── index.js                 # 插件入口：inject = ['tools', 'llm', 'credentials']，Config 增 apiKey(secret)，装配 Settings + CapsuleStore + CapsuleAI
 ├── client.js                # 保持不变（本次不迭代侧边栏）
 ├── admin.html               # 纯 HTML 骨架（~240 行），加载 tokens.css / admin.css / capsules.css 与拆分后 JS
 ├── assets/
@@ -141,7 +141,7 @@ badge-harness-plugin/
 | `DELETE /api/capsules/:id` | 路径 `:id`（仅本机 + `originOk`） | 删除 WAV、从 `index.json` 移除并重生成 `capsules.md`，返回 `200 { ok, capsules, markdown, days }` | 不存在返回 `404` | AC-04 |
 | `POST /api/capsules/:id/retry` | 可选 `{ forceAsr?: boolean }`（仅本机 + `originOk`） | 重新入队执行转写/整理，返回 `200 { ok, entry }` | 不存在返回 `404`；条目在内存活跃队列中时返回 `409 { detail }` | AC-06 |
 | `POST /api/capsules/:id/to-memo` | `{ text?: string, replaceDone?: boolean }`（仅本机 + `originOk`） | 未传 `text` 时若 `entry.text` 满足 `displayCols <= 40 && utf8Bytes <= 71` 直用，否则返回 `400` 需确认；校验 10 条上限，写入后按 `[!done && star, !done && !star, done]` 归一化排序、调用 `store.update({ memos })` + `nudgeDevice()`，标记 `syncedToMemo=true, syncedMemoText`，返回 `200 { ok, entry, profile, version }` | 空白返回 `400`；超 40 列或超 71 字节返回 `400 { detail }`；满 10 条含已完成且未传 `replaceDone` 返回 `409 { code: 'MEMO_FULL_HAS_DONE', detail }`；满 10 条全未完成返回 `409 { code: 'MEMO_FULL_ALL_OPEN', detail }` | AC-07, AC-08, AC-09 |
-| `index.js` `Config` & `createApiKeyResolver` | `settings.json`、`config.apiKey`、`ctx.credentials`（严禁读 `process.env`） | 声明 `inject = { required: ['tools'], optional: ['llm', 'credentials'] }`；`Config.apiKey` 标 `role('secret')`；按「页面设置 → 插件设置 → Harness 凭据」解析 Key（60s 缓存，401/403 立即失效） | 凭据读取失败记录 `log.warn`；未配置时返回空字符串并由调用方显式报错 | AC-10 |
+| `index.js` `Config` & `createApiKeyResolver` | `settings.json`、`config.apiKey`、`ctx.credentials`（严禁读 `process.env`） | 声明 `inject = ['tools', 'llm', 'credentials']`；`Config.apiKey` 标 `role('secret')`；按「页面设置 → 插件设置 → Harness 凭据」解析 Key（60s 缓存，401/403 立即失效） | 凭据读取失败记录 `log.warn`；未配置时返回空字符串并由调用方显式报错 | AC-10 |
 | `lib/tools.js` `badge_capsules` | `{ date?: string, limit?: integer }` | 返回整理后的 Markdown 清单与待处理条数汇总；`client.js` 零改动 | 无闪念返回清晰空态文案 | AC-11 |
 | `GET /assets/*` 静态路由（`server.js`） | 白名单映射 `tokens.css` / `admin.css` / `capsules.css` / `preview.js` / `admin.js` / `capsules-ui.js` | 返回对应静态资源，禁止路径穿越 | 不在白名单返回 `404` | AC-12 |
 

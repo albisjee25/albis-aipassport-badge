@@ -12,7 +12,7 @@ import { Store } from './lib/store.js'
 import { registerTools } from './lib/tools.js'
 
 export const name = 'cyber-badge'
-export const inject = { required: ['tools'], optional: ['llm', 'credentials'] }
+export const inject = ['tools', 'llm', 'credentials']
 
 export const DEFAULTS = { port: 8797, host: '0.0.0.0', dataDir: '', apiKey: '' }
 
