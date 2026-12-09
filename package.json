@@ -1,7 +1,7 @@
 {
   "name": "albis-aipassport-badge",
-  "version": "1.1.0",
-  "description": "Cyber badge for FoloToy AI Passport on DeepSeek Harness: customize 5 badge styles, avatars, QR business cards, and todo memos with live preview and AI chat sync. AI Passport 赛博工牌。",
+  "version": "1.2.0",
+  "description": "Cyber badge for FoloToy AI Passport on DeepSeek Harness: customize 5 badge styles, QR business cards, todo memos, and AI-organized voice idea capsules with Markdown export. AI Passport 赛博工牌。",
   "author": "albis",
   "license": "MIT",
   "repository": {
