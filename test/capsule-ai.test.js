@@ -231,3 +231,37 @@ test('CapsuleAI 请求超时转为可读中文错误且不丢原声', async () =
   assert.equal(orgTimeout.rawText, '明天上午提交版本')
   assert.equal(orgTimeout.error, 'AI 整理超时，请重试')
 })
+
+test('CapsuleAI 调用 Harness ctx.llm 时传 content blocks、关闭推理并忽略 reasoning-delta', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cb-ai-llm-blocks-'))
+  const capsules = new CapsuleStore({ dir, log: quiet })
+  const { entry } = capsules.addFromAdpcm({ deviceCapId: 5, ts: 1750000500, adpcmBuf: Buffer.alloc(400, 0x66) })
+  capsules.updateEntry(entry.id, { status: 'failed', rawText: '记得帮老婆买鸡蛋，然后给她煮。', errorStage: 'organize' })
+
+  let pickedControls = null
+  let capturedMessages = null
+  const ctx = {
+    llm: {
+      listProviders: () => [{ id: 'deepseek-account' }],
+      prepareCall: async (_opts, _signal, adjust) => {
+        pickedControls = adjust({ reasoningEffort: 'high' }, { reasoning: { efforts: [{ id: 'off' }, { id: 'high' }] } })
+        return {
+          config: { provider: 'deepseek-account', model: 'deepseek-flash', ...pickedControls },
+          stream: async function* (options) {
+            capturedMessages = options.messages
+            yield { type: 'reasoning-delta', text: '思考中不应拼入正文' }
+            yield { type: 'text-delta', text: '{"text":"帮老婆买鸡蛋并煮好","todoDraft":"帮老婆买鸡蛋并煮好"}' }
+          },
+        }
+      },
+    },
+  }
+
+  const ai = new CapsuleAI({ capsules, keyResolver: createApiKeyResolver({ log: quiet }), ctx, log: quiet })
+  const done = await ai.process(entry.id)
+  assert.equal(pickedControls.reasoningEffort, 'off')
+  assert.deepEqual(capturedMessages, [{ role: 'user', content: [{ type: 'text', text: '记得帮老婆买鸡蛋，然后给她煮。' }] }])
+  assert.equal(done.status, 'ready')
+  assert.equal(done.text, '帮老婆买鸡蛋并煮好')
+  assert.equal(done.todoDraft, '帮老婆买鸡蛋并煮好')
+})
