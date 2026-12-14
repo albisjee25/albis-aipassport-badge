@@ -55,12 +55,12 @@
   - 审查记录 / 未决问题：Round 1 PASS（#17）；`client.js` 518 行，`npm test` 45/45 全绿，可见文案零阅读标点校验通过。
 
 ### 阶段 6：Phase 5 真机与黑盒反馈回归修复（经人类验收拍板）
-- [ ] **T06**：修复固件闪念本地收音质检在按键手动结束录音时不触发的问题，并重新编译验证固件镜像
+- [x] **T06**：修复固件闪念本地收音质检在按键手动结束录音时不触发的问题，并重新编译验证固件镜像
   - 对应 AC：`AC-07`, `AC-08`
   - 涉及仓库与模块（`TechStack.md`）：`../ai-passport-badge/` 下 `main/cb_capsule_codec.h`、`main/cb_capsule_codec.c`、`main/cb_capsule.c`、`tests/test_cb_capsule_codec.c`
   - 要点：在 `cb_audio_qc_t` 增加 8 帧（160ms）尾部环形缓冲与 `cb_audio_qc_finish(&qc, manual_stop)`，手动停止时滤除末尾按键微动敲击瞬态；`cb_audio_qc_bad` 改为 `active_frames < 6u`（120ms 人声下限，不再因单帧按键峰放行静音）且对齐 `cb_sound.c` ES8311 吹麦量程（`raw_clip>=12 || post_clip>=12 || mean>=6200u`，`loud_frames>=8u || loud_frames*5u>=committed_frames`）；日志打印 `qc` 统计；`test_cb_capsule_codec.c` 补齐「静音 + 末尾 120ms 按键脉冲 + `manual_stop=true`」「吹麦 200ms + 停顿 + `manual_stop=true`」「短说话 + 停顿 + `manual_stop=true`」单测；通过 `check_repo.py`、全部 C11/Python 主机单测与 ESP-IDF 5.5.3 `./tools/validate.sh --firmware`。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/ai-passport-badge && python3 tools/check_repo.py && source /Users/DoubleA/esp/esp-idf-v5.5.3/export.sh && ./tools/validate.sh --firmware`
-  - 审查记录 / 未决问题：无
+  - 审查记录 / 未决问题：Round 1 PASS（#25）；`ASM-01` 跳过 actionlint 联网下载，已实跑 `check_repo.py`、全部 C11/Python 主机单测及 ESP-IDF 5.5.3 `--firmware`（7093296 bytes，归档 `ad3f27dae5dc510d62614886c844e484b5f0c9a2c62729a000685dd3f89002a0`）。
 
 - [ ] **T07**：将 Web 后台「显示页面」移入左侧硬件预览壳正下方为紧凑 2×3 开关坞，确保首屏一眼可见并完成双视口双主题渲染验证
   - 对应 AC：`AC-04`, `AC-08`
