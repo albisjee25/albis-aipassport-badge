@@ -195,6 +195,23 @@ function renderEditors() {
     $('statusMoodRow').classList.add('hidden')
   }
 
+  const pages = meta.pages || []
+  const pageMask = Number.isFinite(Number(p.page_mask)) ? ((Math.trunc(Number(p.page_mask)) & 0x3F) | 0x01) : 0x3F
+  const enabledPages = pages.filter((it) => (pageMask & it.mask) !== 0).length
+  $('pageCountMeta').textContent = `${enabledPages} / ${pages.length} 已开启`
+  $('pageToggleList').innerHTML = pages.map((it) => {
+    const on = (pageMask & it.mask) !== 0
+    return `<div class="page-toggle-row ${on ? 'is-on' : ''}">
+      <div class="page-toggle-meta">
+        <span class="page-toggle-name">${esc(it.name)}</span>
+        ${it.locked ? '<span class="page-toggle-lock">常驻</span>' : ''}
+      </div>
+      <button type="button" class="mm-switch" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${esc(it.name)}" data-page-mask="${it.mask}"${it.locked ? ' disabled' : ''}>
+        <span class="mm-switch__knob"></span>
+      </button>
+    </div>`
+  }).join('')
+
   $('sceneWork').classList.toggle('is-active', p.sub_scene === 0)
   $('sceneStu').classList.toggle('is-active', p.sub_scene === 1)
   $('qrRound').classList.toggle('is-active', Boolean(p.qr_rounded))
@@ -480,6 +497,16 @@ $('inTagline').addEventListener('input', (e) => mutate((p) => { p.tagline = e.ta
 $('inEmp').addEventListener('input', (e) => mutate((p) => { p.emp_id = e.target.value.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 6) }))
 $('inPassTag').addEventListener('input', (e) => mutate((p) => { p.pass_tag = e.target.value.toUpperCase().replace(/[^A-Z0-9 /]/g, '').slice(0, 12) }))
 $('soundSwitch').addEventListener('click', () => mutate((p) => { p.muted = !p.muted }))
+$('pageToggleList').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-page-mask]')
+  if (!btn || btn.disabled) return
+  const bit = Number(btn.dataset.pageMask)
+  if (!Number.isInteger(bit) || bit === 0x01) return
+  mutate((p) => {
+    const cur = Number.isFinite(Number(p.page_mask)) ? ((Math.trunc(Number(p.page_mask)) & 0x3F) | 0x01) : 0x3F
+    p.page_mask = ((cur ^ bit) & 0x3F) | 0x01
+  })
+})
 
 $('statusMoodRow').addEventListener('click', (e) => {
   if (e.target.closest('#toggleStatusEdit')) {

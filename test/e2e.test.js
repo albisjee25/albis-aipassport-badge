@@ -122,6 +122,11 @@ test('Web 后台、7 内置头像静态资源与 /api/meta 均正常返回', asy
     const html = await (await fetch(`${app.base}/`)).text()
     assert.ok(html.includes('同步到工牌'))
     assert.ok(html.includes('/assets/tokens.css'))
+    assert.ok(html.includes('显示页面'))
+    assert.ok(html.includes('id="pageToggleList"'))
+    assert.ok(html.includes('id="pageCountMeta"'))
+    const badgePanel = html.slice(html.indexOf('id="panelBadge"'), html.indexOf('id="panelSub"'))
+    assert.equal((badgePanel.match(/mm-marker/g) || []).length, 1)
     assert.equal(html.includes('远程息屏'), false)
     assert.equal(html.includes('工牌在线'), false)
 

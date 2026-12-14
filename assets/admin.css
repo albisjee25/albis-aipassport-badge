@@ -819,6 +819,59 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .memo-star.full { color: var(--line); cursor: not-allowed; }
 .memo-star:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
+/* Display Pages Toggle Card */
+.page-toggle-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.page-toggle-row {
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  transition: border-color var(--dur-fast) var(--ease-press),
+    background-color var(--dur-fast) var(--ease-press);
+}
+.page-toggle-row.is-on {
+  border-color: var(--rim-lead);
+  background: var(--tint-lead);
+}
+.page-toggle-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.page-toggle-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-toggle-lock {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+.mm-switch[disabled] {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
 /* Toast */
 .toast {
   position: fixed;
@@ -869,9 +922,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .av-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .upload-row { grid-template-columns: 1fr; }
   .dropzone { padding: 14px; flex-direction: column; align-items: flex-start; }
+  .page-toggle-list { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mm-btn, .theme-btn, .style-btn, .pal-btn, .chip, .av-btn, .mm-seg__btn, .mm-switch, .mm-switch__knob, .mm-sel__btn, .mm-sel__chev, .mm-sel__opt, .toast {
+  .mm-btn, .theme-btn, .style-btn, .pal-btn, .chip, .av-btn, .mm-seg__btn, .mm-switch, .mm-switch__knob, .mm-sel__btn, .mm-sel__chev, .mm-sel__opt, .page-toggle-row, .toast {
     transition: none;
   }
   .style-btn:hover, .av-btn:hover, .mm-btn:active, .theme-btn:active, .style-btn:active, .pal-btn:active, .chip:active, .av-btn:active {

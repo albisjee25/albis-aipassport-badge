@@ -39,12 +39,12 @@
   - 审查记录 / 未决问题：Round 1 PASS（#13）；`npm test` 44/44 全绿，与固件 `cb_model.h` 宏 1:1 对齐。
 
 ### 阶段 4：Web 后台「显示页面」开关卡片（对应 PRD 3.2 / 4 / 5 / 6 节）
-- [ ] **T04**：在 Web 后台「工牌」Tab 底部新增「显示页面」纯扁平开关卡片并完成真实双视口自验证
+- [x] **T04**：在 Web 后台「工牌」Tab 底部新增「显示页面」纯扁平开关卡片并完成真实双视口自验证
   - 对应 AC：`AC-04`, `AC-08`
   - 涉及模块（`TechStack.md`）：`admin.html`、`assets/admin.css`、`assets/admin.js`、`test/e2e.test.js`
   - 要点：`#panelBadge` 末尾新增「显示页面」`.mm-card`（不加 `.mm-marker`）与 `N / 6 已开启` 计数，`工牌首页` 标「常驻」且 `.mm-switch[disabled]` 锁定开启，5 个副页开关切换更新 `state.profile.page_mask` 与未同步态；`admin.css` 与 `admin.js` 均 `<= 1000` 行，零裸 hex、零重排 `transition`，通过 `check-tokens`、`validate.mjs`、`npm test` 及双视口（1280×800 / 390×844）、双主题（`Daylight` / `Twilight`）真实渲染检查。
   - 验证命令：`node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs check-tokens /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && node /Users/DoubleA/.gemini/config/skills/modern-macaron-design/scripts/validate.mjs /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test`
-  - 审查记录 / 未决问题：无
+  - 审查记录 / 未决问题：Round 1 PASS（#15）；`check-tokens`、`validate.mjs`、`npm test` 全绿，已完成桌面 1280×800 与移动 390×844、Daylight/Twilight 双主题真实渲染截图与交互目检。
 
 ### 阶段 5：DeepSeek Harness 侧边栏同步升级与全链路收口（对应 PRD 3.3 / 5 / 6 节）
 - [ ] **T05**：升级 `client.js`（闪念状态摘要、对称 6 张 AI 快捷卡、完整 6 页按键说明）与 `test/client.test.js`
