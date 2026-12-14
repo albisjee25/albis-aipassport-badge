@@ -31,12 +31,12 @@
   - 审查记录 / 未决问题：Round 1 PASS（#11）；`ASM-01` 跳过 actionlint 联网下载，已实跑 `check_repo.py`、全部 C11/Python 主机单测及 ESP-IDF 5.5.3 `--firmware` 完整构建（7092928 bytes）。
 
 ### 阶段 3：插件后端模型、协议与对话工具升级（对应 PRD 3.1 / 3.2 / 6 节）
-- [ ] **T03**：在插件仓实现 `page_mask` 数据模型、移除 `answers`/`cards`、扩展 `/api/meta` 与 `badge_get`/`badge_update`，版本号升至 `1.3.0`
+- [x] **T03**：在插件仓实现 `page_mask` 数据模型、移除 `answers`/`cards`、扩展 `/api/meta` 与 `badge_get`/`badge_update`，版本号升至 `1.3.0`
   - 对应 AC：`AC-01`, `AC-03`, `AC-08`
   - 涉及模块（`TechStack.md`）：`package.json`、`lib/themes.js`、`lib/profile.js`、`lib/server.js`、`lib/tools.js`、`test/profile.test.js`、`test/e2e.test.js`
   - 要点：`PAGE_ITEMS` 导出并在 `/api/meta` 返回 `pages`；`sanitizePageMask` 区分 `0 -> 0x01` 与 `undefined/null/NaN -> fallback`；`devicePayload` 下发 `page_mask` 且移除 `cards`；`badge_get` 展示已开启页面，`badge_update` 支持 `pages` 布尔对象；`profile.test.js` 校验与 `../ai-passport-badge/main/cb_model.h` 宏 1:1 对齐。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test`
-  - 审查记录 / 未决问题：无
+  - 审查记录 / 未决问题：Round 1 PASS（#13）；`npm test` 44/44 全绿，与固件 `cb_model.h` 宏 1:1 对齐。
 
 ### 阶段 4：Web 后台「显示页面」开关卡片（对应 PRD 3.2 / 4 / 5 / 6 节）
 - [ ] **T04**：在 Web 后台「工牌」Tab 底部新增「显示页面」纯扁平开关卡片并完成真实双视口自验证

@@ -3,11 +3,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import {
-  DEFAULT_PROFILE, LIMITS, cutBytes, cutCols, displayCols,
-  devicePayload, keepDone, memoMask, memoStarMask, normalize, parseAvatar,
+  DEFAULT_PROFILE, LIMITS, PAGE_MASK_ALL, PAGE_MASK_HOME, cutBytes, cutCols, displayCols,
+  devicePayload, keepDone, memoMask, memoStarMask, normalize, parseAvatar, sanitizePageMask,
 } from '../lib/profile.js'
 import { PRESETS, DEFAULT_PALETTE } from '../lib/avatars.js'
-import { BUILTIN_AVATARS, PIXEL_SPRITES, STYLES, SUB_SCENES } from '../lib/themes.js'
+import { BUILTIN_AVATARS, PAGE_ITEMS, PIXEL_SPRITES, STYLES, SUB_SCENES } from '../lib/themes.js'
 
 const bytes = (s) => Buffer.byteLength(s, 'utf8')
 const FW = new URL('../../ai-passport-badge/main/', import.meta.url)
@@ -35,7 +35,9 @@ test('默认资料本身合法，normalize 两次结果不变', () => {
   assert.equal(p.sub_scene, 0)
   assert.equal(p.mbti, 'INTJ')
   assert.equal(p.pass_tag, 'CREATOR PASS')
-  assert.deepEqual([p.memos, p.answers, p.qrs], [[], [], []])
+  assert.equal(p.page_mask, PAGE_MASK_ALL)
+  assert.equal('answers' in p, false)
+  assert.deepEqual([p.memos, p.qrs], [[], []])
 })
 
 test('每个字段都不超过 UI 显示列宽与固件存储双边界（含 10 条便签与 3 星上限）', () => {
@@ -46,9 +48,10 @@ test('每个字段都不超过 UI 显示列宽与固件存储双边界（含 10 
     statuses: Array(9).fill(long), status: 99, mood_idx: 99, style: 99, palette_idx: 99, sub_scene: 99,
     avatar_mode: 9, avatar_preset: 99, pixel_preset: 99,
     qrs: Array(5).fill({ label: long, url: 'https://u.wechat.com/' + 'a'.repeat(150) }),
-    answers: Array(20).fill(long),
+    answers: Array(20).fill(long), // 兼容忽略旧存档残留 answers 键
     memos: Array.from({ length: 14 }, (_, i) => ({ text: `待办任务${i + 1}`, done: false, star: true })),
   })
+  assert.equal('answers' in p, false)
   for (const k of ['name', 'handle', 'title', 'emp_id', 'tagline', 'mbti', 'pass_tag']) {
     assert.ok(bytes(p[k]) <= LIMITS[k], k)
   }
@@ -96,22 +99,53 @@ test('大众化命名、5 风格 × 14 色卡、7 内置插画与固件 cb_model
   const fwHeader = new URL('cb_model.h', FW)
   if (existsSync(fwHeader)) {
     const h = readFileSync(fwHeader, 'utf8')
-    const num = (macro) => Number(h.match(new RegExp(`#define\\s+${macro}\\s+(\\d+)`))?.[1])
+    const num = (macro) => Number(h.match(new RegExp(`#define\\s+${macro}\\s+(0x[0-9a-fA-F]+|\\d+)u?`))?.[1])
     assert.equal(num('CB_MEMOS'), LIMITS.memos)
     assert.equal(num('CB_MEMO_STAR_MAX'), LIMITS.memoStars)
     assert.equal(num('CB_QRS'), LIMITS.qrs)
     assert.equal(num('CB_QR_URL_MAX'), LIMITS.qrUrlMax)
     assert.equal(num('CB_BUILTIN_CNT'), BUILTIN_AVATARS.length)
     assert.equal(num('CB_PIXEL_PRESETS'), PIXEL_SPRITES.length)
+    assert.equal(num('CB_PAGE_MASK_HOME'), PAGE_MASK_HOME)
+    assert.equal(num('CB_PAGE_MASK_ALL'), PAGE_MASK_ALL)
+    assert.equal(num('CB_NAV_PAGES'), PAGE_ITEMS.length)
+    const macroByKey = {
+      home: 'CB_PAGE_MASK_HOME',
+      qr: 'CB_PAGE_MASK_QR',
+      memo: 'CB_PAGE_MASK_MEMO',
+      capsule: 'CB_PAGE_MASK_CAPSULE',
+      presenter: 'CB_PAGE_MASK_PRESENTER',
+      pond: 'CB_PAGE_MASK_POND',
+    }
+    for (const item of PAGE_ITEMS) {
+      assert.equal(num(macroByKey[item.key]), item.mask, item.key)
+    }
   }
 
   const payload = devicePayload(normalize(DEFAULT_PROFILE))
   assert.equal(payload.muted, 0)
-  assert.equal(devicePayload(normalize({ muted: true })).muted, 1)
+  assert.equal(payload.page_mask, PAGE_MASK_ALL)
+  assert.equal('cards' in payload, false)
+  assert.equal(devicePayload(normalize({ muted: true, page_mask: 0 })).muted, 1)
+  assert.equal(devicePayload(normalize({ page_mask: 0 })).page_mask, PAGE_MASK_HOME)
   assert.equal('sleep_seq' in payload, false)
   assert.equal('sub_scene' in payload, true)
   assert.equal('mood_idx' in payload, true)
   assert.equal('pixel_preset' in payload, true)
+})
+
+test('page_mask 归一化区分 0 与 undefined/null/NaN 并恒保首页开启', () => {
+  assert.equal(sanitizePageMask(0), PAGE_MASK_HOME)
+  assert.equal(sanitizePageMask(0, 0x3F), PAGE_MASK_HOME)
+  assert.equal(sanitizePageMask(undefined), PAGE_MASK_ALL)
+  assert.equal(sanitizePageMask(undefined, 0x05), 0x05)
+  assert.equal(sanitizePageMask(null, 0x09), 0x09)
+  assert.equal(sanitizePageMask(Number.NaN, 0x03), 0x03)
+  assert.equal(sanitizePageMask(0xFF), PAGE_MASK_ALL)
+  assert.equal(sanitizePageMask(0x20), 0x21)
+  assert.equal(normalize({ name: '测试' }, { ...DEFAULT_PROFILE, page_mask: undefined }).page_mask, PAGE_MASK_ALL)
+  assert.equal(normalize({ name: '测试' }, { ...DEFAULT_PROFILE, page_mask: 0x07 }).page_mask, 0x07)
+  assert.equal(normalize({ page_mask: 0 }, { ...DEFAULT_PROFILE, page_mask: 0x3F }).page_mask, PAGE_MASK_HOME)
 })
 
 test('头像 16x16 校验正常', () => {

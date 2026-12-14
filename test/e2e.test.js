@@ -63,6 +63,8 @@ test('配对 → 拿资料 → 后台同步下发新字段 → 拉取照片', as
     assert.equal(first.json.changed, true)
     assert.equal(first.json.profile.name, '刘杰')
     assert.equal(first.json.profile.muted, 0)
+    assert.equal(first.json.profile.page_mask, 0x3F)
+    assert.equal('cards' in first.json.profile, false)
     assert.ok(Number.isInteger(first.json.epoch) && first.json.epoch > 1700000000)
     assert.ok(Number.isInteger(first.json.tz_off))
 
@@ -75,6 +77,7 @@ test('配对 → 拿资料 → 后台同步下发新字段 → 拉取照片', as
         sub_scene: 1,
         mood_idx: 3,
         muted: true,
+        page_mask: 0x0B,
         qrs: [{ label: '微信好友', url: 'https://u.wechat.com/M1234', channel: 1 }],
         memos: [
           { text: '任务1', done: false, star: true },
@@ -88,6 +91,7 @@ test('配对 → 拿资料 → 后台同步下发新字段 → 拉取照片', as
     assert.equal(put.json.profile.sub_scene, 1)
     assert.equal(put.json.profile.mood_idx, 3)
     assert.equal(put.json.profile.muted, true)
+    assert.equal(put.json.profile.page_mask, 0x0B)
     assert.equal(put.json.profile.memos.filter((m) => m.star).length, 3)
 
     const next = await app.call(`/api/device/profile?since=${first.json.version}`, { headers: h })
@@ -95,6 +99,8 @@ test('配对 → 拿资料 → 后台同步下发新字段 → 拉取照片', as
     assert.equal(next.json.profile.sub_scene, 1)
     assert.equal(next.json.profile.mood_idx, 3)
     assert.equal(next.json.profile.muted, 1)
+    assert.equal(next.json.profile.page_mask, 0x0B)
+    assert.equal('cards' in next.json.profile, false)
     assert.equal(next.json.profile.memo_star, 0b0111)
     assert.deepEqual(next.json.profile.qrs, [{ label: '微信好友', url: 'https://u.wechat.com/M1234', channel: 1 }])
 
@@ -133,6 +139,9 @@ test('Web 后台、7 内置头像静态资源与 /api/meta 均正常返回', asy
     assert.equal(meta.styles.length, 5)
     assert.equal(meta.builtinAvatars.length, 7)
     assert.equal(meta.pixelSprites.length, 6)
+    assert.equal(meta.pages.length, 6)
+    assert.equal(meta.pages[0].key, 'home')
+    assert.equal(meta.pages[0].locked, true)
 
     for (const av of meta.builtinAvatars) {
       const r = await fetch(`${app.base}${av.src}`)
@@ -141,13 +150,28 @@ test('Web 后台、7 内置头像静态资源与 /api/meta 均正常返回', asy
   } finally { await app.close() }
 })
 
-test('对话工具 badge_update / badge_memo（3 星上限）工作正常', async () => {
+test('对话工具 badge_get / badge_update / badge_memo（含页面开关与 3 星上限）工作正常', async () => {
   const app = await boot()
   try {
-    await app.tools.badge_update.execute({ style: '心情贴纸', sub_scene: '手账潮玩', mood_idx: 2 })
+    const initialGet = await app.tools.badge_get.execute()
+    assert.ok(initialGet.includes('显示页面（6/6）'))
+    assert.ok(initialGet.includes('摸鱼池'))
+
+    await app.tools.badge_update.execute({
+      style: '心情贴纸',
+      sub_scene: '手账潮玩',
+      mood_idx: 2,
+      pages: { home: false, presenter: false, pond: false },
+    })
     assert.equal(app.store.profile.style, 1)
     assert.equal(app.store.profile.sub_scene, 1)
     assert.equal(app.store.profile.mood_idx, 2)
+    assert.equal(app.store.profile.page_mask, 0x0F)
+
+    const updatedGet = await app.tools.badge_get.execute()
+    assert.ok(updatedGet.includes('显示页面（4/6）'))
+    assert.equal(updatedGet.includes('翻页器'), false)
+    assert.equal(updatedGet.includes('摸鱼池'), false)
 
     for (let i = 1; i <= 4; i++) await app.tools.badge_memo.execute({ action: 'add', text: `事项${i}` })
     await app.tools.badge_memo.execute({ action: 'star', index: 1 })
