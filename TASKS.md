@@ -1,72 +1,55 @@
-# TASKS：赛博工牌 DeepSeek Harness 插件 · 闪念模块迭代
+# TASKS：赛博工牌 V1.2 收尾迭代（插件 v1.3.0 + 固件 V1.2）
 
-- 关联产品与技术文档：`PRD.md` · `TechStack.md` · `prototype/workbench.html`
-- Advisor 节点 (a) 审校状态：已审（通过，已吸收 T03/T04 装配归并、T05/T06 过渡与 e2e 旧断言同步、锁定文案「导出 WAV」及 `ctx.llm` 签名校准）
+- 关联产品与技术文档：`PRD.md` · `TechStack.md` · `AGENTS.md`
+- Advisor 节点 (a) 审校状态：待审（开工前由 `@coder` 提交 `@advisor` 审校）
 
 ## 执行期假设登记表（ASM-xx）
 > 执行期查不到文档或接口细节时，不向人提问，在此如实记录未知点与采纳的推荐方案，供 Phase 5 统一复核。
 
 | 编号 | 关联任务 | 未知点 / 模糊处 | 采纳的推荐方案 | 影响范围 |
 | :--- | :--- | :--- | :--- | :--- |
-| ASM-01 | T03 | `ctx.llm.prepareCall` 与 `call.stream` 在宿主中的具体入参与 chunk 字段结构 | 按 `TechStack.md` 与 Advisor 节点(a)校准：优先调用 `await ctx.llm.prepareCall({ provider, model, maxTokens: 1000 }, signal)`（默认 `{ provider: 'deepseek-account', model: 'deepseek-flash' }`，并通过 `ctx.llm.listProviders?.()` 回退可用 provider），随后 `call.stream({ ...call.config, system, messages: [{ role: 'user', content }], signal })`；兼容 `chunk.type === 'text-delta' ? chunk.text : ''` 及单测 mock 简写 `{ text }` / `{ delta }` / `{ content }` / 字符串 chunk，异常显式写入 `entry.error` | `lib/capsule-ai.js` |
-| ASM-02 | T06 | 待办短句弹窗计数器在「列宽 ≤40 但 UTF-8 字节 >71」（如多枚 4 字节 Emoji）时的显示文案 | 正常显示 `${Math.ceil(cols / 2)} / 20 字`（对齐原型）；若 `cols > 40 || bytes > 71` 均标红 `.modal-counter--over` 并禁用确认按钮，超字节时附带 `（超 71 字节）` 提示 | `assets/capsules-ui.js` |
+| （暂无） | — | — | — | — |
 
 ## 串行任务清单
 
 状态说明：`[ ]` 待执行 · `[x]` 已过审并本地提交 · `[!]` 第 5 轮审查仍未过，已熔断记录并本地提交
 
-### 阶段 1：配置存储与依赖边界（对应 PRD 第 3.1 / 6 节）
-- [x] **T01**：新增 `lib/settings.js` 并补充 `@deepseek-ai/schemastery` 依赖声明
-  - 对应 AC：`AC-10`, `AC-12`
-  - 涉及模块（`TechStack.md`）：`package.json`、`lib/settings.js`、`test/settings.test.js`
-  - 要点：`package.json` 仅补充 `"@deepseek-ai/schemastery": "^3.18.1"`；实现 `SettingsStore` 原子写入 `0600` 权限 `settings.json`（`.tmp` + `chmodSync(0o600)` + `renameSync`）、空串清除、读取容错与 `maskKey()` 脱敏展示（严禁读取 `process.env.DEEPSEEK_API_KEY`）。
-  - 验证命令：`node --test test/settings.test.js && npm test`
+### 阶段 1：固件端彻底删除答案之书并保持 1996 字节 NVS 兼容（对应 PRD 3.1 / 6 节）
+- [ ] **T01**：在固件仓 `../ai-passport-badge` 彻底删除「答案之书」源码、测试与全部引用，保留 `cb_profile_t` 1996 字节兼容布局
+  - 对应 AC：`AC-01`, `AC-08`
+  - 涉及仓库与模块（`TechStack.md`）：`../ai-passport-badge/` 下删除 `main/cb_answers.h`、`main/cb_answers.c`、`tests/test_cb_answers.c`；更新 `main/cb_model.h`、`main/cb_model.c`、`main/CMakeLists.txt`、`main/cb_ui.h`、`main/cb_ui.c`、`main/cb_net.c`、`main/main.c`、`tools/validate.sh`、`tools/ui_preview/CMakeLists.txt`、`tests/test_cb_font_coverage.py`、`tests/test_cb_model.c`
+  - 要点：将 `cb_profile_t` 尾部 `cards[8][40]` + `card_count` 替换为 `uint8_t _reserved_legacy[321]` 并在 `test_cb_model.c` 强断言 `sizeof(cb_profile_t) == 1996`；不重构 `cb_ui.c` 无关代码；过审后清理 `ai-passport-badge/.workflow-tmp/`、跑通 `./tools/validate.sh --static` 并本地 `git commit`（同步勾选本 `TASKS.md`）。
+  - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/ai-passport-badge && ./tools/validate.sh --static`
   - 审查记录 / 未决问题：无
 
-### 阶段 2：闪念持久化与 Markdown 编译器（对应 PRD 第 3.2 / 3.3 节）
-- [x] **T02**：扩展 `lib/capsules.js` 元数据模型、孤儿恢复、删除竞态防护与 `capsules.md` 编译
-  - 对应 AC：`AC-03`, `AC-04`, `AC-05`, `AC-06`, `AC-12`
-  - 涉及模块（`TechStack.md`）：`lib/capsules.js`、`test/capsules.test.js`
-  - 要点：兼容旧 `index.json`（缺失 `status` 补 `pending`）；启动时将遗留 `transcribing`/`organizing` 孤儿重置为 `failed`（保留 `rawText`）；`updateEntry()` 校验 ID 仍存在防删除复活竞态；实现 `updateText(id, text)`、`markSyncedToMemo(id, memoText)`、`buildMarkdown(items, { date })`、`buildDays(items)` 并同步原子写入 `capsules.md`；消除既有空 `catch {}`。
-  - 验证命令：`node --test test/capsules.test.js && npm test`
+### 阶段 2：固件端 6 页面自由开关与闪念本地收音质检 + ESP-IDF 完整构建（对应 PRD 3.2 / 3.4 / 6 节）
+- [ ] **T02**：在固件仓 `../ai-passport-badge` 实现 6 页面 `page_mask` 持久化/动态翻页、闪念本地收音质检与 ESP-IDF 5.5.3 完整编译校验
+  - 对应 AC：`AC-02`, `AC-07`, `AC-08`
+  - 涉及仓库与模块（`TechStack.md`）：`../ai-passport-badge/` 下 `main/cb_model.h`、`main/cb_model.c`、`main/cb_store.h`、`main/cb_store.c`、`main/cb_net.h`、`main/cb_net.c`、`main/cb_capsule_codec.h`、`main/cb_capsule_codec.c`、`main/cb_capsule.h`、`main/cb_capsule.c`、`main/main.c`、`tests/test_cb_model.c`、`tests/test_cb_capsule_codec.c`
+  - 要点：`CB_PAGE_MASK_HOME=0x01u` / `CB_PAGE_MASK_ALL=0x3Fu`，`cb_store_page_mask()` NVS 缺键默认返回 `0x3F`，`cb_nav_step` 全边界单测，`apply_new_profile()` 纳入 `pages_changed`（关闭当前普通页安全退池/回首页），`03 潮流通行证` 关闭名片码时 `UP` 回退切配色，仅首页时 `OK`/`DOWN` 不重绘不发声；`cb_audio_qc_t` 在预热后、首帧淡入前统计有效人声帧与削波帧，静音/过吵照常存 Flash 返回 `CB_CAP_RES_SAVED_WARN` 并弹 2000ms Toast「声音偏小或过吵，建议重录」；`main.c` 与 `cb_net.c` 均保持 `<= 1000` 行；跑通 `--static` 与 `--firmware`。
+  - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/ai-passport-badge && ./tools/validate.sh --static && source /Users/DoubleA/esp/esp-idf-v5.5.3/export.sh && ./tools/validate.sh --firmware`
   - 审查记录 / 未决问题：无
 
-### 阶段 3：云端转写与 AI 整理管道（对应 PRD 第 3.1 / 3.2 节）
-- [x] **T03**：新增 `lib/capsule-ai.js` 实现 Key 解析、云端 ASR 与 AI 整理队列
-  - 对应 AC：`AC-02`, `AC-06`, `AC-10`, `AC-12`
-  - 涉及模块（`TechStack.md`）：`lib/capsule-ai.js`、`test/capsule-ai.test.js`
-  - 要点：实现 `createApiKeyResolver`（`settings.json` → `config.apiKey` → `ctx.credentials`，60s 缓存与 401/403 立即失效，严禁读 `process.env`）；实现 `CapsuleAI` 串行队列、DeepSeek `/v1/tools/asr` 转写（空文本标 `empty`）、`ctx.llm` 优先 / DeepSeek Chat 回退整理为 `text` + 双边界合法 `todoDraft`（整理失败保留 `rawText`）；通过单测完整覆盖。
-  - 验证命令：`node --test test/capsule-ai.test.js && npm test`
+### 阶段 3：插件后端模型、协议与对话工具升级（对应 PRD 3.1 / 3.2 / 6 节）
+- [ ] **T03**：在插件仓实现 `page_mask` 数据模型、移除 `answers`/`cards`、扩展 `/api/meta` 与 `badge_get`/`badge_update`，版本号升至 `1.3.0`
+  - 对应 AC：`AC-01`, `AC-03`, `AC-08`
+  - 涉及模块（`TechStack.md`）：`package.json`、`lib/themes.js`、`lib/profile.js`、`lib/server.js`、`lib/tools.js`、`test/profile.test.js`、`test/e2e.test.js`
+  - 要点：`PAGE_ITEMS` 导出并在 `/api/meta` 返回 `pages`；`sanitizePageMask` 区分 `0 -> 0x01` 与 `undefined/null/NaN -> fallback`；`devicePayload` 下发 `page_mask` 且移除 `cards`；`badge_get` 展示已开启页面，`badge_update` 支持 `pages` 布尔对象；`profile.test.js` 校验与 `../ai-passport-badge/main/cb_model.h` 宏 1:1 对齐。
+  - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test`
   - 审查记录 / 未决问题：无
 
-### 阶段 4：HTTP 接口契约、入口装配与对话工具（对应 PRD 第 3.2 / 3.3 / 3.4 / 3.5 节）
-- [x] **T04**：扩展 `lib/server.js` 与 `lib/tools.js`（`badge_capsules`），并完成 `index.js` 与 `scripts/dev-server.mjs` 装配
-  - 对应 AC：`AC-02`, `AC-04`, `AC-05`, `AC-06`, `AC-07`, `AC-08`, `AC-09`, `AC-10`, `AC-11`, `AC-12`
-  - 涉及模块（`TechStack.md`）：`lib/server.js`、`lib/tools.js`、`index.js`、`scripts/dev-server.mjs`、`test/e2e.test.js`
-  - 要点：`POST /api/device/capsules` 落盘即返 200 后异步入队；`GET /api/capsules` 补全 `markdown`/`days`/`apiKeyStatus`；新增 `PUT /api/capsules/settings`、`GET /api/capsules/markdown`、`PATCH /api/capsules/:id`、`POST /api/capsules/:id/retry`（活跃队列判 409）、`POST /api/capsules/:id/to-memo`（双边界校验 + 10 条满 `MEMO_FULL_HAS_DONE`/`MEMO_FULL_ALL_OPEN` 409 冲突处理 + `nudgeDevice()`）；白名单路由 `/assets/*.css|js`；`lib/tools.js` 注册只读 `badge_capsules`；`index.js`（`inject`、`Config.apiKey` `role('secret')`、消除空 `catch`）与 `scripts/dev-server.mjs` 一次装配闭环；`client.js` 保持零改动。
-  - 验证命令：`node --test test/e2e.test.js test/client.test.js && npm test`
+### 阶段 4：Web 后台「显示页面」开关卡片（对应 PRD 3.2 / 4 / 5 / 6 节）
+- [ ] **T04**：在 Web 后台「工牌」Tab 底部新增「显示页面」纯扁平开关卡片并完成真实双视口自验证
+  - 对应 AC：`AC-04`, `AC-08`
+  - 涉及模块（`TechStack.md`）：`admin.html`、`assets/admin.css`、`assets/admin.js`、`test/e2e.test.js`
+  - 要点：`#panelBadge` 末尾新增「显示页面」`.mm-card`（不加 `.mm-marker`）与 `N / 6 已开启` 计数，`工牌首页` 标「常驻」且 `.mm-switch[disabled]` 锁定开启，5 个副页开关切换更新 `state.profile.page_mask` 与未同步态；`admin.css` 与 `admin.js` 均 `<= 1000` 行，零裸 hex、零重排 `transition`，通过 `check-tokens`、`validate.mjs`、`npm test` 及双视口（1280×800 / 390×844）渲染检查。
+  - 验证命令：`node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs check-tokens /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && node /Users/DoubleA/.gemini/config/skills/modern-macaron-design/scripts/validate.mjs /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test`
   - 审查记录 / 未决问题：无
 
-### 阶段 5：既有 Web 后台静态拆分（对应 PRD 第 3.1 / 全局红线）
-- [x] **T05**：将 `admin.html` 既有样式与脚本拆分为 `assets/admin.css`、`assets/preview.js`、`assets/admin.js`
-  - 对应 AC：`AC-01`, `AC-12`
-  - 涉及模块（`TechStack.md`）：`admin.html`、`assets/admin.css`、`assets/preview.js`、`assets/admin.js`
-  - 要点：按职责拆分使每个文件均 `<= 1000` 行，消除存量空 `catch {}`；抽离 `assets/admin.css` 时剔除旧 `.cap-*` 样式（尤其 `.cap-fill` 的 `transition: width` 以过审 `validate.mjs` R10），`assets/admin.js` 对闪念渲染钩子采用可选调用（`window.renderCapsules?.()` / `window.refreshCapsules?.()`），`admin.html` 暂留旧 `#panelCapsules` 过渡节点保 T05 `test/e2e.test.js` 全绿；确保「工牌」「名片与便签」两个既有 Tab 逻辑与 1:1 预览表现完全零回归，并通过 `validate.mjs` 合规校验。
-  - 验证命令：`node /Users/DoubleA/.gemini/config/skills/modern-macaron-design/scripts/validate.mjs admin.html assets/admin.css && npm test`
-  - 审查记录 / 未决问题：无
-
-### 阶段 6：闪念 Bento 工作台 UI 实现（对应 PRD 第 3.1 / 3.3 / 3.4 / 4 / 5 节）
-- [x] **T06**：实现非对称双栏 Bento 闪念工作台（`assets/capsules.css`、`assets/capsules-ui.js`、`admin.html`）并同步 `e2e.test.js` 文案断言
-  - 对应 AC：`AC-01`, `AC-03`, `AC-04`, `AC-05`, `AC-06`, `AC-07`, `AC-08`, `AC-09`, `AC-10`, `AC-12`
-  - 涉及模块（`TechStack.md`）：`admin.html`、`assets/capsules.css`、`assets/capsules-ui.js`、`assets/admin.js`、`test/e2e.test.js`
-  - 要点：1:1 还原 `prototype/workbench.html` 与 `PRD.md` 第 5 节锁定文案（统一使用 `导出 WAV`、`立即拉取`、`语音 Key`、`导出 .md`、`同步到待办`、`已加入待办`；`.rec-track-fill` 不加 `transition: width`）：切「闪念」隐藏 `.preview-col` 居中展开 Bento 双栏，切回即恢复；左栏瑞士手记风「闪念清单」卡（唯一 `.mm-marker`、顶眉仅留「导出 .md」、安全 Markdown 渲染、点击正文或「编辑」原地多行修改保存、同步到待办、删除）；右上晴空蓝收音 KPI 与语音 Key 卡（即时保存/脱敏/清除）；右下独立「录音与原话转写」卡（默认只露未处理/处理中/失败/无语音，已整理默认折叠收起并支持展开回听/导出 WAV/重整理）；同步待办弹窗（双边界计数 + 满 10 条替换确认）与 `state.profile.memos` 实时联动；同步更新 `test/e2e.test.js:210-211` 旧文案断言。
-  - 验证命令：`node /Users/DoubleA/.gemini/config/skills/modern-macaron-design/scripts/validate.mjs admin.html assets/admin.css assets/capsules.css && npm test`
-  - 审查记录 / 未决问题：无
-
-### 阶段 7：全链路 E2E 补齐与真实渲染交互自验证（对应 PRD 第 6 节）
-- [x] **T07**：补齐闪念全链路 E2E 测试并启动 `scripts/dev-server.mjs` 完成真实视口渲染与交互自检
-  - 对应 AC：`AC-01` ~ `AC-12`
-  - 涉及模块（`TechStack.md`）：`test/e2e.test.js`、`scripts/dev-server.mjs`
-  - 要点：在 `test/e2e.test.js` 覆盖完整异步转写整理、语音 Key 脱敏读写、Markdown 导出/编辑/删除、待办直达/超长/满 10 条替换与拦截、`badge_capsules`、`assets` 路由及 `client.test.js` 零回归；实启 `dev-server.mjs` 在桌面（1280×800）与移动（390×844）视口、Daylight/Twilight 双主题下验证全部 UI 与交互链路。
-  - 验证命令：`npm test && node /Users/DoubleA/.gemini/config/skills/modern-macaron-design/scripts/validate.mjs admin.html assets/admin.css assets/capsules.css`
+### 阶段 5：DeepSeek Harness 侧边栏同步升级与全链路收口（对应 PRD 3.3 / 5 / 6 节）
+- [ ] **T05**：升级 `client.js`（闪念状态摘要、对称 6 张 AI 快捷卡、完整 6 页按键说明）与 `test/client.test.js`，同步更新固件 `.publish/` 上架文案
+  - 对应 AC：`AC-05`, `AC-06`, `AC-08`
+  - 涉及模块（`TechStack.md`）：`client.js`、`test/client.test.js`、`../ai-passport-badge/.publish/`（未跟踪上架文案同步补齐自定义页面开关亮点）
+  - 要点：顶部状态条接入 `info.capsules` 闪念计数；「让 AI 帮你折腾」扩为对称 6 卡（含 `看看最近的闪念` 与 `开关工牌页面`）；「工牌怎么按」升级为 `日常页面`、`翻页器`、`摸鱼池` 完整 6 页按键说明；所有可见渲染文案严格通过 `/[·：（）“”、；，。…≤]/` 零阅读标点校验；完成后跑 `workflow.mjs postflight` 并请 `@advisor` 节点 (d) 全局终审。
+  - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test && node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs postflight /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin`
   - 审查记录 / 未决问题：无
