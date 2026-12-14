@@ -1,32 +1,32 @@
 # TASKS：赛博工牌 V1.2 收尾迭代（插件 v1.3.0 + 固件 V1.2）
 
 - 关联产品与技术文档：`PRD.md` · `TechStack.md` · `AGENTS.md`
-- Advisor 节点 (a) 审校状态：待审（开工前由 `@coder` 提交 `@advisor` 审校）
+- Advisor 节点 (a) 审校状态：已审（吸收 #6 建议：移除 T05 超纲 `.publish/`、明确固件仓因既有 worktree 结构不跑 `workflow.mjs precommit`、T04 补全双主题自检）
 
 ## 执行期假设登记表（ASM-xx）
 > 执行期查不到文档或接口细节时，不向人提问，在此如实记录未知点与采纳的推荐方案，供 Phase 5 统一复核。
 
 | 编号 | 关联任务 | 未知点 / 模糊处 | 采纳的推荐方案 | 影响范围 |
 | :--- | :--- | :--- | :--- | :--- |
-| （暂无） | — | — | — | — |
+| ASM-01 | T01, T02 | 本机网络下载 GitHub Release `actionlint` 持续超时，`./tools/validate.sh --static` 第 22 行阻塞；本次收尾未改动 `.github/workflows/*.yml` | 跳过仅校验 workflow YAML 的 `actionlint` 下载，不伪造假二进制，改为完整实跑 `python3 tools/check_repo.py` + 全部 C11 主机单测 + 全部 `tests/test_*.py`（T02 照常实跑 `--firmware`） | 固件仓静态门禁 |
 
 ## 串行任务清单
 
 状态说明：`[ ]` 待执行 · `[x]` 已过审并本地提交 · `[!]` 第 5 轮审查仍未过，已熔断记录并本地提交
 
 ### 阶段 1：固件端彻底删除答案之书并保持 1996 字节 NVS 兼容（对应 PRD 3.1 / 6 节）
-- [ ] **T01**：在固件仓 `../ai-passport-badge` 彻底删除「答案之书」源码、测试与全部引用，保留 `cb_profile_t` 1996 字节兼容布局
+- [x] **T01**：在固件仓 `../ai-passport-badge` 彻底删除「答案之书」源码、测试与全部引用，保留 `cb_profile_t` 1996 字节兼容布局
   - 对应 AC：`AC-01`, `AC-08`
   - 涉及仓库与模块（`TechStack.md`）：`../ai-passport-badge/` 下删除 `main/cb_answers.h`、`main/cb_answers.c`、`tests/test_cb_answers.c`；更新 `main/cb_model.h`、`main/cb_model.c`、`main/CMakeLists.txt`、`main/cb_ui.h`、`main/cb_ui.c`、`main/cb_net.c`、`main/main.c`、`tools/validate.sh`、`tools/ui_preview/CMakeLists.txt`、`tests/test_cb_font_coverage.py`、`tests/test_cb_model.c`
   - 要点：将 `cb_profile_t` 尾部 `cards[8][40]` + `card_count` 替换为 `uint8_t _reserved_legacy[321]` 并在 `test_cb_model.c` 强断言 `sizeof(cb_profile_t) == 1996`；不重构 `cb_ui.c` 无关代码；过审后清理 `ai-passport-badge/.workflow-tmp/`、跑通 `./tools/validate.sh --static` 并本地 `git commit`（同步勾选本 `TASKS.md`）。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/ai-passport-badge && ./tools/validate.sh --static`
-  - 审查记录 / 未决问题：无
+  - 审查记录 / 未决问题：Round 1 PASS（#9）；`ASM-01` 跳过 actionlint 联网下载，已实跑 `check_repo.py` 与全部 C11/Python 主机单测。
 
 ### 阶段 2：固件端 6 页面自由开关与闪念本地收音质检 + ESP-IDF 完整构建（对应 PRD 3.2 / 3.4 / 6 节）
 - [ ] **T02**：在固件仓 `../ai-passport-badge` 实现 6 页面 `page_mask` 持久化/动态翻页、闪念本地收音质检与 ESP-IDF 5.5.3 完整编译校验
   - 对应 AC：`AC-02`, `AC-07`, `AC-08`
   - 涉及仓库与模块（`TechStack.md`）：`../ai-passport-badge/` 下 `main/cb_model.h`、`main/cb_model.c`、`main/cb_store.h`、`main/cb_store.c`、`main/cb_net.h`、`main/cb_net.c`、`main/cb_capsule_codec.h`、`main/cb_capsule_codec.c`、`main/cb_capsule.h`、`main/cb_capsule.c`、`main/main.c`、`tests/test_cb_model.c`、`tests/test_cb_capsule_codec.c`
-  - 要点：`CB_PAGE_MASK_HOME=0x01u` / `CB_PAGE_MASK_ALL=0x3Fu`，`cb_store_page_mask()` NVS 缺键默认返回 `0x3F`，`cb_nav_step` 全边界单测，`apply_new_profile()` 纳入 `pages_changed`（关闭当前普通页安全退池/回首页），`03 潮流通行证` 关闭名片码时 `UP` 回退切配色，仅首页时 `OK`/`DOWN` 不重绘不发声；`cb_audio_qc_t` 在预热后、首帧淡入前统计有效人声帧与削波帧，静音/过吵照常存 Flash 返回 `CB_CAP_RES_SAVED_WARN` 并弹 2000ms Toast「声音偏小或过吵，建议重录」；`main.c` 与 `cb_net.c` 均保持 `<= 1000` 行；跑通 `--static` 与 `--firmware`。
+  - 要点：`CB_PAGE_MASK_HOME=0x01u` / `CB_PAGE_MASK_ALL=0x3Fu`，`cb_store_page_mask()` NVS 缺键默认返回 `0x3F`，`cb_nav_step` 全边界单测，`apply_new_profile()` 纳入 `pages_changed`（关闭当前普通页安全退池/回首页），`03 潮流通行证` 关闭名片码时 `UP` 回退切配色，仅首页时 `OK`/`DOWN` 不重绘不发声；`cb_audio_qc_t` 在预热后、首帧淡入前统计有效人声帧与削波帧，静音/过吵照常存 Flash 返回 `CB_CAP_RES_SAVED_WARN` 并弹 2000ms Toast「声音偏小或过吵，建议重录」；`main.c` 与 `cb_net.c` 均保持 `<= 1000` 行；跑通 `--static` 与 `--firmware`（因固件仓为既有 worktree 结构且 `cb_ui.c` 存量超千行，不对其跑 `workflow.mjs precommit`，以 `./tools/validate.sh` + 人工核查行数作门禁）。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/ai-passport-badge && ./tools/validate.sh --static && source /Users/DoubleA/esp/esp-idf-v5.5.3/export.sh && ./tools/validate.sh --firmware`
   - 审查记录 / 未决问题：无
 
@@ -42,14 +42,14 @@
 - [ ] **T04**：在 Web 后台「工牌」Tab 底部新增「显示页面」纯扁平开关卡片并完成真实双视口自验证
   - 对应 AC：`AC-04`, `AC-08`
   - 涉及模块（`TechStack.md`）：`admin.html`、`assets/admin.css`、`assets/admin.js`、`test/e2e.test.js`
-  - 要点：`#panelBadge` 末尾新增「显示页面」`.mm-card`（不加 `.mm-marker`）与 `N / 6 已开启` 计数，`工牌首页` 标「常驻」且 `.mm-switch[disabled]` 锁定开启，5 个副页开关切换更新 `state.profile.page_mask` 与未同步态；`admin.css` 与 `admin.js` 均 `<= 1000` 行，零裸 hex、零重排 `transition`，通过 `check-tokens`、`validate.mjs`、`npm test` 及双视口（1280×800 / 390×844）渲染检查。
+  - 要点：`#panelBadge` 末尾新增「显示页面」`.mm-card`（不加 `.mm-marker`）与 `N / 6 已开启` 计数，`工牌首页` 标「常驻」且 `.mm-switch[disabled]` 锁定开启，5 个副页开关切换更新 `state.profile.page_mask` 与未同步态；`admin.css` 与 `admin.js` 均 `<= 1000` 行，零裸 hex、零重排 `transition`，通过 `check-tokens`、`validate.mjs`、`npm test` 及双视口（1280×800 / 390×844）、双主题（`Daylight` / `Twilight`）真实渲染检查。
   - 验证命令：`node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs check-tokens /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && node /Users/DoubleA/.gemini/config/skills/modern-macaron-design/scripts/validate.mjs /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test`
   - 审查记录 / 未决问题：无
 
 ### 阶段 5：DeepSeek Harness 侧边栏同步升级与全链路收口（对应 PRD 3.3 / 5 / 6 节）
-- [ ] **T05**：升级 `client.js`（闪念状态摘要、对称 6 张 AI 快捷卡、完整 6 页按键说明）与 `test/client.test.js`，同步更新固件 `.publish/` 上架文案
+- [ ] **T05**：升级 `client.js`（闪念状态摘要、对称 6 张 AI 快捷卡、完整 6 页按键说明）与 `test/client.test.js`
   - 对应 AC：`AC-05`, `AC-06`, `AC-08`
-  - 涉及模块（`TechStack.md`）：`client.js`、`test/client.test.js`、`../ai-passport-badge/.publish/`（未跟踪上架文案同步补齐自定义页面开关亮点）
+  - 涉及模块（`TechStack.md`）：`client.js`、`test/client.test.js`
   - 要点：顶部状态条接入 `info.capsules` 闪念计数；「让 AI 帮你折腾」扩为对称 6 卡（含 `看看最近的闪念` 与 `开关工牌页面`）；「工牌怎么按」升级为 `日常页面`、`翻页器`、`摸鱼池` 完整 6 页按键说明；所有可见渲染文案严格通过 `/[·：（）“”、；，。…≤]/` 零阅读标点校验；完成后跑 `workflow.mjs postflight` 并请 `@advisor` 节点 (d) 全局终审。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test && node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs postflight /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin`
   - 审查记录 / 未决问题：无
