@@ -47,9 +47,9 @@
   - 审查记录 / 未决问题：Round 1 PASS（#15）；`check-tokens`、`validate.mjs`、`npm test` 全绿，已完成桌面 1280×800 与移动 390×844、Daylight/Twilight 双主题真实渲染截图与交互目检。
 
 ### 阶段 5：DeepSeek Harness 侧边栏同步升级与全链路收口（对应 PRD 3.3 / 5 / 6 节）
-- [ ] **T05**：升级 `client.js`（闪念状态摘要、对称 6 张 AI 快捷卡、完整 6 页按键说明）与 `test/client.test.js`
+- [x] **T05**：升级 `client.js`（闪念状态摘要、对称 6 张 AI 快捷卡、完整 6 页按键说明）与 `test/client.test.js`
   - 对应 AC：`AC-05`, `AC-06`, `AC-08`
   - 涉及模块（`TechStack.md`）：`client.js`、`test/client.test.js`
   - 要点：顶部状态条接入 `info.capsules` 闪念计数；「让 AI 帮你折腾」扩为对称 6 卡（含 `看看最近的闪念` 与 `开关工牌页面`）；「工牌怎么按」升级为 `日常页面`、`翻页器`、`摸鱼池` 完整 6 页按键说明；所有可见渲染文案严格通过 `/[·：（）“”、；，。…≤]/` 零阅读标点校验；完成后跑 `workflow.mjs postflight` 并请 `@advisor` 节点 (d) 全局终审。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test && node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs postflight /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin`
-  - 审查记录 / 未决问题：无
+  - 审查记录 / 未决问题：Round 1 PASS（#17）；`client.js` 518 行，`npm test` 45/45 全绿，可见文案零阅读标点校验通过。

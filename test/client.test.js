@@ -6,7 +6,7 @@ import vm from 'node:vm'
 
 const SRC = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
 
-function load(state) {
+function load(state, ctxExtra = {}) {
   let mod
   const React = {
     createElement: (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity) }),
@@ -18,7 +18,7 @@ function load(state) {
   vm.runInNewContext(SRC, { window, fetch: () => Promise.reject(new Error('offline')), setInterval, clearInterval })
   const api = mod.factory((name) => { assert.equal(name, 'react'); return React })
   const registered = []
-  api.apply({ slots: { inject: (_o, fn) => fn(), register: (opts, comp) => registered.push({ opts, comp }) } })
+  api.apply({ slots: { inject: (_o, fn) => fn(), register: (opts, comp) => registered.push({ opts, comp }) }, ...ctxExtra })
   return { mod, api, registered }
 }
 
@@ -71,11 +71,58 @@ test('服务没起来：说明原因，不抛错', () => {
   assert.ok(pageText({ status: 'checking' }).includes('检查服务中'))
 })
 
-test('按键说明和固件一致：四张卡片和摸鱼池的按法都在', () => {
+test('按键说明和固件一致：日常页面、翻页器、摸鱼池 3 组 6 页按法都在', () => {
   const t = pageText({ status: 'up', info: info() })
-  for (const s of ['切换状态或心情', '切换名片码', '标记完成', '息屏或唤醒', '自动返回工牌页', '撒鱼食', '水面起风', '上岸']) assert.ok(t.includes(s), s)
-  assert.ok(!t.includes('NFC') && !t.includes('答案之书'))
+  for (const s of [
+    '日常页面', '翻页器', '摸鱼池',
+    '切换已开启页面', '切换状态或心情', '切换名片码', '标记完成',
+    '闪念录音罐', '点按开始或停止录音',
+    '切换计时档位', '进入 180° 倒拿控场', '下一页', '上一页', '暂停或继续计时', '重置计时', '退出翻页器',
+    '息屏或唤醒', '自动返回工牌页', '撒鱼食', '水面起风', '上岸',
+  ]) assert.ok(t.includes(s), s)
+  assert.ok(!t.includes('四张卡片'))
+  assert.ok(!t.includes('NFC') && !t.includes('答案之书') && !t.includes('语音胶囊槽'))
   assert.ok(!t.includes('16×16'))
+})
+
+test('顶部状态摘要条按 capsules 计数展示闪念并安全降级，快捷指令包含对称 6 卡', () => {
+  const findNodes = (node, pred, out = []) => {
+    if (!node || typeof node !== 'object') return out
+    if (Array.isArray(node)) { node.forEach((n) => findNodes(n, pred, out)); return out }
+    if (pred(node)) out.push(node)
+    ;(node.children || []).forEach((c) => findNodes(c, pred, out))
+    return out
+  }
+  const metaTextOf = (over) => {
+    const { registered } = load({ status: 'up', info: info(over) })
+    const tree = expandTree(registered.find((r) => r.opts.name === 'main').comp())
+    const row = findNodes(tree, (n) => n.props?.className === 'cbg-meta-row')[0]
+    return textOf(row).join(' ')
+  }
+
+  assert.ok(metaTextOf({ capsules: { total: 3, devicePending: 0 } }).includes('闪念 3 条'))
+  assert.ok(metaTextOf({ capsules: { total: 3, devicePending: 2 } }).includes('闪念 3 条 待传 2'))
+  assert.ok(metaTextOf({ capsules: { total: 0, devicePending: 2 } }).includes('闪念 待传 2 条'))
+  assert.equal(metaTextOf({ capsules: { total: 0, devicePending: 0 } }).includes('闪念'), false)
+  assert.equal(metaTextOf({ capsules: undefined }).includes('闪念'), false)
+
+  const prompts = []
+  const { registered } = load(
+    { status: 'up', info: info() },
+    { get: (k) => (k === 'uiWorkspace' ? { startSession: (_id, opts) => prompts.push(opts.prompt) } : undefined) },
+  )
+  const tree = expandTree(registered.find((r) => r.opts.name === 'main').comp())
+  const ideaBtns = findNodes(tree, (n) => n.type === 'button' && n.props?.className === 'cbg-idea')
+  assert.equal(ideaBtns.length, 6)
+
+  const capBtn = ideaBtns.find((b) => textOf(b).join(' ').includes('看看最近的闪念'))
+  const pageBtn = ideaBtns.find((b) => textOf(b).join(' ').includes('开关工牌页面'))
+  assert.ok(capBtn && textOf(capBtn).join(' ').includes('汇总已整理的闪念清单'))
+  assert.ok(pageBtn && textOf(pageBtn).join(' ').includes('自由裁剪要显示的副页'))
+  capBtn.props.onClick()
+  pageBtn.props.onClick()
+  assert.ok(prompts[0].includes('badge_capsules'))
+  assert.ok(prompts[1].includes('badge_get') && prompts[1].includes('badge_update'))
 })
 
 test('界面可见文案不包含阅读类标点符号', () => {
@@ -94,7 +141,8 @@ test('界面可见文案不包含阅读类标点符号', () => {
   }
   const badPunct = /[·：（）“”、；，。…≤]/
   for (const st of [
-    { status: 'up', info: info({ pairing: [{ code: '4821', ip: '192.168.1.9', age_s: 2 }] }) },
+    { status: 'up', info: info({ pairing: [{ code: '4821', ip: '192.168.1.9', age_s: 2 }], capsules: { total: 3, devicePending: 2 } }) },
+    { status: 'up', info: info({ capsules: { total: 0, devicePending: 1 } }) },
     { status: 'up', info: info({ device: { online: false, last_seen_s: null, battery: -1, touches: 0, lucky: 0, today: 0, days: [] } }) },
     { status: 'down' },
     { status: 'checking' },

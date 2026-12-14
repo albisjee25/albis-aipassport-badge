@@ -19,12 +19,14 @@ window.__ModuleLoader__.load({
       n.startSession(undefined, { prompt, whenDraftExists: 'append' })
     }
 
-    // 对话入口：改工牌内容是这个插件的日常用法，助手用 badge_get / badge_update / badge_set_status / badge_memo 完成
+    // 对话入口：改工牌内容、查闪念与调页面是这个插件的日常用法，助手用 badge_* 工具完成
     const ideas = [
       { title: '记一条待办', sub: '添加并同步至待办页', prompt: '用 badge_memo 帮我在工牌上记一条待办：' },
       { title: '换一套工牌风格', sub: '5 套风格 14 组配色', prompt: '先用 badge_get 看看我的赛博工牌，帮我挑一套合适的风格和配色用 badge_update 换上。我想要的风格感觉：' },
       { title: '换一套日常状态词', sub: '自定义 6 个状态词', prompt: '先用 badge_get 看看我当前的状态词，帮我按我的工作场景重新定制 6 个状态词（每个不超过 4 个字）并用 badge_update 更新。我的日常状态：' },
       { title: '换一条状态字', sub: '快速切换当前状态', prompt: '用 badge_set_status 把我工牌的状态换成：' },
+      { title: '看看最近的闪念', sub: '汇总已整理的闪念清单', prompt: '用 badge_capsules 帮我读取并汇总最近整理的闪念清单，按主题提炼重点。' },
+      { title: '开关工牌页面', sub: '自由裁剪要显示的副页', prompt: '先用 badge_get 查看我工牌当前开启的显示页面，再按我的需求用 badge_update 的 pages 参数调整要保留的副页。我想调整：' },
     ]
 
     // 6 款内置 24×24 像素精灵（与 admin.html / 固件保持 1:1 一致）
@@ -39,15 +41,25 @@ window.__ModuleLoader__.load({
 
     const K = (t) => h('span', { className: 'cbg-key' }, t)
     const manual = [
-      { title: '四张卡片', rows: [
-        [[K('OK'), ' ', K('▼')], '切换页面'],
+      { title: '日常页面', rows: [
+        [[K('OK'), ' ', K('▼')], '切换已开启页面'],
         [['工牌页 ', K('▲')], '切换状态或心情'],
         [['工牌页 长按 ', K('▲')], '蓝牙配网'],
         [['名片页 ', K('▲')], '切换名片码'],
         [['待办页 ', K('▲')], '切换选中项'],
         [['待办页 长按 ', K('▲')], '标记完成'],
+        [['闪念录音罐 ', K('▲')], '点按开始或停止录音'],
         [['长按 ', K('OK')], '息屏或唤醒'],
         ['静置 1 分钟', '自动返回工牌页'],
+      ] },
+      { title: '翻页器', rows: [
+        [['正立 ', K('▲')], '切换计时档位'],
+        [['正立 长按 ', K('▲')], '进入 180° 倒拿控场'],
+        [['倒拿 ', K('OK')], '下一页'],
+        [['倒拿 ', K('▼')], '上一页'],
+        [['倒拿 ', K('▲')], '暂停或继续计时'],
+        [['倒拿 长按 ', K('▲')], '重置计时'],
+        [['倒拿 长按 ', K('OK')], '退出翻页器'],
       ] },
       { title: '摸鱼池', rows: [
         [['摸鱼池页 ', K('▲')], '下水'],
@@ -415,6 +427,11 @@ window.__ModuleLoader__.load({
         : d.online ? ['ok', '在线']
         : d.last_seen_s === null ? ['warn', '未连接'] : ['bad', '离线']
       const themeTxt = p ? (p.palette_name ? `${p.theme} ${p.palette_name}` : p.theme) : ''
+      const capTotal = Number(info?.capsules?.total) || 0
+      const capPending = Number(info?.capsules?.devicePending) || 0
+      const capTxt = capTotal > 0 && capPending > 0
+        ? `${capTotal} 条 待传 ${capPending}`
+        : (capTotal > 0 ? `${capTotal} 条` : (capPending > 0 ? `待传 ${capPending} 条` : ''))
       return h('section', { className: 'cbg-stage' },
         h(Avatar, { profile: p, port }),
         h('div', { className: 'cbg-say' },
@@ -429,7 +446,8 @@ window.__ModuleLoader__.load({
               up && d.online && d.battery >= 0 ? h('span', { className: 'cbg-meta-item' }, h('span', { className: 'cbg-meta-k' }, '电量'), `${d.battery}%`) : null,
               p ? h('span', { className: 'cbg-meta-item' }, h('span', { className: 'cbg-meta-k' }, '状态'), p.status) : null,
               p ? h('span', { className: 'cbg-meta-item' }, h('span', { className: 'cbg-meta-k' }, '风格'), themeTxt) : null,
-              up && info.memos?.total ? h('span', { className: 'cbg-meta-item' }, h('span', { className: 'cbg-meta-k' }, '待办'), info.memos.left ? `剩 ${info.memos.left} 条` : '已清空') : null)),
+              up && info.memos?.total ? h('span', { className: 'cbg-meta-item' }, h('span', { className: 'cbg-meta-k' }, '待办'), info.memos.left ? `剩 ${info.memos.left} 条` : '已清空') : null,
+              up && capTxt ? h('span', { className: 'cbg-meta-item' }, h('span', { className: 'cbg-meta-k' }, '闪念'), capTxt) : null)),
           h('div', { className: 'cbg-hero-foot' },
             h('a', { className: `cbg-btn cbg-btn-lagoon${up ? '' : ' cbg-off'}`, href: `http://127.0.0.1:${port}`, target: '_blank', rel: 'noreferrer' }, '编辑我的工牌', h('span', { 'aria-hidden': true }, '↗'))),
           up ? null : h('p', { className: 'cbg-hint' }, status === 'checking' ? '检查服务中' : '工牌服务未运行 请确认插件已启用并重启 Harness')))
