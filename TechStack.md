@@ -20,11 +20,11 @@
 ```text
 badge-harness-plugin/
 ├── package.json              # version 1.2.0 -> 1.3.0
-├── admin.html                # #panelBadge 底部新增「显示页面」.mm-card（无第二个 .mm-marker）
+├── admin.html                # 左侧 .preview-col 壳体正下方整合「显示页面」.page-dock（不加 .mm-marker）
 ├── client.js                 # 侧边栏：状态条加闪念计数、6 张对称 AI 快捷卡、完整 6 页按键说明
 ├── assets/
-│   ├── admin.css             # .page-toggle-list 两列纯扁平开关样式（保持 <= 1000 行）
-│   └── admin.js              # 渲染 6 页面开关、交互切换 state.profile.page_mask 与 dirty 状态（<= 1000 行）
+│   ├── admin.css             # .page-dock 与 2×3 紧凑整格开关芯片样式（保持 <= 1000 行）
+│   └── admin.js              # 渲染 6 页面紧凑开关、交互切换 state.profile.page_mask 与 dirty 状态（<= 1000 行）
 ├── lib/
 │   ├── themes.js             # 新增导出 PAGE_ITEMS（6 页元数据）
 │   ├── profile.js            # 移除 answers/cards；新增 PAGE_MASK_HOME/ALL、sanitizePageMask、page_mask 同步
@@ -76,20 +76,23 @@ ai-passport-badge/
 
 - 宏与常量：`CB_PAGE_MASK_HOME = 0x01u`，`CB_PAGE_MASK_ALL = 0x3Fu`（63）。
 - 归一化规则：`(mask & 0x3F) | 0x01`。插件 `sanitizePageMask(v, fallback = 0x3F)` 须区分数值 `0`（归一化为 `0x01`，严禁用 `Number(v) || 0x3F`）与 `undefined`/`null`/`NaN`（回退 `fallback`）。
-- Web 后台 `assets/admin.css` 为锁定常驻的 `.mm-switch[disabled]` 补充纯扁平禁用态样式（仅用 `tokens.css` 变量，禁止裸 hex 与 `transition: width/height`）。
+- Web 后台 `assets/admin.css` 为 `.page-dock` 内紧凑 2×3 `.page-chip` 与微开关轨 `.page-chip__track > .page-chip__thumb` 使用纯扁平 `tokens.css` 变量（仅用 `transform` / `background-color` / `border-color` 过渡，禁止裸 hex 与 `transition: width/height/left`）。
 - 固件 NVS 存储：独立键 `"pages"`（`u8`）存于 `"badge"` 命名空间；读取时若键不存在（`nvs_get_u8 != ESP_OK`）必须返回默认值 `CB_PAGE_MASK_ALL`（`0x3F`），不改 `cb_profile_t` 结构。
 
 ### 3.3 闪念本地收音质检算法（`cb_capsule_codec.h/.c`）
-- 结构体 `cb_audio_qc_t { uint32_t total_frames; uint32_t active_frames; uint32_t loud_frames; uint32_t peak_mean; }`。
-- 在预热 10 帧（200ms）丢弃后、首帧 20ms 淡入前，对每帧 320 样本（20ms @ 16kHz）高通去直流后的 `pcm[]` 计算：
-  - `mean = abs_sum / sample_count`，`clip_samples = count(|y| >= 30000)`；
-  - `total_frames++`；若 `mean > peak_mean` 更新 `peak_mean`；
-  - `mean >= 260u`（高于既有底噪门限 `140`）计 `active_frames++`；
-  - `clip_samples >= 16u`（单帧 ≥5% 样本削波）或 `mean >= 18000u` 计 `loud_frames++`。
-- `cb_audio_qc_bad(qc)` 判定：当 `total_frames > 0` 时，满足以下任一即返回 `true`：
-  - 过小：`active_frames == 0u` 或 `(active_frames < 3u && peak_mean < 320u)`（按有效人声帧计数，避免短促说话后停顿导致整段均值被拉低误报）；
-  - 过吵：`loud_frames * 5u >= total_frames`（≥20% 帧持续爆音削波）。
-- 录音结束处理：`rec_ms >= CB_CAP_MIN_MS` 时无论 `cb_audio_qc_bad` 真假都**照常写 Flash 槽位**；为真返回 `CB_CAP_RES_SAVED_WARN`，否则返回 `CB_CAP_RES_SAVED`。
+- 结构体 `cb_audio_qc_t` 包含已提交统计字段（`committed_frames`、`active_frames`、`loud_frames`、`peak_mean`）与 `CB_QC_TAIL_FRAMES = 8`（160ms）尾部环形缓冲（缓存最近 8 帧的 `mean` / `is_active` / `is_loud`）。
+- 在预热 10 帧（200ms）丢弃后、首帧 20ms 淡入前，对每帧 320 样本（20ms @ 16kHz）计算：
+  - 去直流前原始 ADC 轨削波计数 `raw_clip = count(|x| >= 28000)`；
+  - 一阶高通去直流后计算 `mean = abs_sum / sample_count` 与 `post_clip = count(|y| >= 26000)`；
+  - `is_active = (mean >= 300u)`；`is_loud = (raw_clip >= 12u || post_clip >= 12u || mean >= 6200u)`（对齐 `cb_sound.c` 实机 `BLOW_LEVEL = 5200` 吹麦量程）；
+  - 新帧写入 8 槽环形队列，队列满时将最老帧提交进 `committed_frames / active_frames / loud_frames / peak_mean`。
+- 结束提交 `cb_audio_qc_finish(cb_audio_qc_t *qc, bool manual_stop)`：
+  - 15 秒自动结束（`manual_stop == false`）：将尾部环形缓冲剩余全部帧刷入统计；
+  - 按键手动结束（`manual_stop == true`）：丢弃末尾 4–8 帧（80–160ms，仅当 `committed_frames < 12` 时从最早缓冲帧补齐至最多 12 帧），彻底消除按 `UP` 停止键的微动咔哒与手指触壳声污染。
+- `cb_audio_qc_bad(qc)` 判定（`committed_frames > 0`）：满足以下任一即返回 `true`：
+  - 过小：`active_frames < 6u`（有效人声累计不足 `120ms`）或 `(committed_frames >= 50u && active_frames * 20u < committed_frames && peak_mean < 450u)`；
+  - 过吵：`loud_frames >= 8u`（累计 `>= 160ms` 吹麦/硬削波，即使吹麦后停顿再按停止键仍可检出）或 `loud_frames * 5u >= committed_frames`。
+- 录音结束处理：`rec_ms >= CB_CAP_MIN_MS` 时无论 `cb_audio_qc_bad` 真假都**照常写 Flash 槽位**；为真返回 `CB_CAP_RES_SAVED_WARN`，否则返回 `CB_CAP_RES_SAVED`，日志打印 `frames/active/loud/peak/manual/qc_warn` 便于核验。
 
 ## 4. 接口契约、外部协议实查与 AC 映射表
 

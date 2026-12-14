@@ -53,3 +53,18 @@
   - 要点：顶部状态条接入 `info.capsules` 闪念计数；「让 AI 帮你折腾」扩为对称 6 卡（含 `看看最近的闪念` 与 `开关工牌页面`）；「工牌怎么按」升级为 `日常页面`、`翻页器`、`摸鱼池` 完整 6 页按键说明；所有可见渲染文案严格通过 `/[·：（）“”、；，。…≤]/` 零阅读标点校验；完成后跑 `workflow.mjs postflight` 并请 `@advisor` 节点 (d) 全局终审。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test && node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs postflight /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin`
   - 审查记录 / 未决问题：Round 1 PASS（#17）；`client.js` 518 行，`npm test` 45/45 全绿，可见文案零阅读标点校验通过。
+
+### 阶段 6：Phase 5 真机与黑盒反馈回归修复（经人类验收拍板）
+- [ ] **T06**：修复固件闪念本地收音质检在按键手动结束录音时不触发的问题，并重新编译验证固件镜像
+  - 对应 AC：`AC-07`, `AC-08`
+  - 涉及仓库与模块（`TechStack.md`）：`../ai-passport-badge/` 下 `main/cb_capsule_codec.h`、`main/cb_capsule_codec.c`、`main/cb_capsule.c`、`tests/test_cb_capsule_codec.c`
+  - 要点：在 `cb_audio_qc_t` 增加 8 帧（160ms）尾部环形缓冲与 `cb_audio_qc_finish(&qc, manual_stop)`，手动停止时滤除末尾按键微动敲击瞬态；`cb_audio_qc_bad` 改为 `active_frames < 6u`（120ms 人声下限，不再因单帧按键峰放行静音）且对齐 `cb_sound.c` ES8311 吹麦量程（`raw_clip>=12 || post_clip>=12 || mean>=6200u`，`loud_frames>=8u || loud_frames*5u>=committed_frames`）；日志打印 `qc` 统计；`test_cb_capsule_codec.c` 补齐「静音 + 末尾 120ms 按键脉冲 + `manual_stop=true`」「吹麦 200ms + 停顿 + `manual_stop=true`」「短说话 + 停顿 + `manual_stop=true`」单测；通过 `check_repo.py`、全部 C11/Python 主机单测与 ESP-IDF 5.5.3 `./tools/validate.sh --firmware`。
+  - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/ai-passport-badge && python3 tools/check_repo.py && source /Users/DoubleA/esp/esp-idf-v5.5.3/export.sh && ./tools/validate.sh --firmware`
+  - 审查记录 / 未决问题：无
+
+- [ ] **T07**：将 Web 后台「显示页面」移入左侧硬件预览壳正下方为紧凑 2×3 开关坞，确保首屏一眼可见并完成双视口双主题渲染验证
+  - 对应 AC：`AC-04`, `AC-08`
+  - 涉及模块（`TechStack.md`）：`admin.html`、`assets/admin.css`、`assets/admin.js`、`test/e2e.test.js`
+  - 要点：移除 `#panelBadge` 底部原大卡片，在 `<aside class="preview-col">` 的 `.shell` 正下方新增 `.page-dock`（与 `.shell` 同宽 324px/移动 312px 左右齐平，顶行 `显示页面` + `#pageCountMeta`，主体 2 列 × 3 行整格可点击 `.page-chip`：`工牌首页` 锁定带 `常驻` 标签，5 个副页带紧凑纯扁平微开关轨 `.page-chip__track > .page-chip__thumb`）；适当收紧 `.preview-col` 间距确保 `1280×800` 下「工牌」与「名片与便签」Tab 首屏完整不裁切、「闪念」Tab 自动隐藏；保持 `admin.css` / `admin.js <= 1000` 行，零裸 hex、零重排 `transition`，通过 `check-tokens`、`validate.mjs`、`npm test` 及无头 Chrome `1280×800` + `390×844`、Daylight/Twilight 截图自检。
+  - 验证命令：`node /Users/DoubleA/.gemini/config/plugins/ai-dev-workflow/skills/ai-dev-workflow/scripts/workflow.mjs check-tokens /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && node /Users/DoubleA/.gemini/config/skills/modern-macaron-design/scripts/validate.mjs /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/admin.html /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/admin.css /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin/assets/capsules.css && cd /Users/DoubleA/Desktop/CC/AIpassport/badge-harness-plugin && npm test`
+  - 审查记录 / 未决问题：无
