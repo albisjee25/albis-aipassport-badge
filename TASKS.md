@@ -23,12 +23,12 @@
   - 审查记录 / 未决问题：Round 1 PASS（#9）；`ASM-01` 跳过 actionlint 联网下载，已实跑 `check_repo.py` 与全部 C11/Python 主机单测。
 
 ### 阶段 2：固件端 6 页面自由开关与闪念本地收音质检 + ESP-IDF 完整构建（对应 PRD 3.2 / 3.4 / 6 节）
-- [ ] **T02**：在固件仓 `../ai-passport-badge` 实现 6 页面 `page_mask` 持久化/动态翻页、闪念本地收音质检与 ESP-IDF 5.5.3 完整编译校验
+- [x] **T02**：在固件仓 `../ai-passport-badge` 实现 6 页面 `page_mask` 持久化/动态翻页、闪念本地收音质检与 ESP-IDF 5.5.3 完整编译校验
   - 对应 AC：`AC-02`, `AC-07`, `AC-08`
   - 涉及仓库与模块（`TechStack.md`）：`../ai-passport-badge/` 下 `main/cb_model.h`、`main/cb_model.c`、`main/cb_store.h`、`main/cb_store.c`、`main/cb_net.h`、`main/cb_net.c`、`main/cb_capsule_codec.h`、`main/cb_capsule_codec.c`、`main/cb_capsule.h`、`main/cb_capsule.c`、`main/main.c`、`tests/test_cb_model.c`、`tests/test_cb_capsule_codec.c`
   - 要点：`CB_PAGE_MASK_HOME=0x01u` / `CB_PAGE_MASK_ALL=0x3Fu`，`cb_store_page_mask()` NVS 缺键默认返回 `0x3F`，`cb_nav_step` 全边界单测，`apply_new_profile()` 纳入 `pages_changed`（关闭当前普通页安全退池/回首页），`03 潮流通行证` 关闭名片码时 `UP` 回退切配色，仅首页时 `OK`/`DOWN` 不重绘不发声；`cb_audio_qc_t` 在预热后、首帧淡入前统计有效人声帧与削波帧，静音/过吵照常存 Flash 返回 `CB_CAP_RES_SAVED_WARN` 并弹 2000ms Toast「声音偏小或过吵，建议重录」；`main.c` 与 `cb_net.c` 均保持 `<= 1000` 行；跑通 `--static` 与 `--firmware`（因固件仓为既有 worktree 结构且 `cb_ui.c` 存量超千行，不对其跑 `workflow.mjs precommit`，以 `./tools/validate.sh` + 人工核查行数作门禁）。
   - 验证命令：`cd /Users/DoubleA/Desktop/CC/AIpassport/ai-passport-badge && ./tools/validate.sh --static && source /Users/DoubleA/esp/esp-idf-v5.5.3/export.sh && ./tools/validate.sh --firmware`
-  - 审查记录 / 未决问题：无
+  - 审查记录 / 未决问题：Round 1 PASS（#11）；`ASM-01` 跳过 actionlint 联网下载，已实跑 `check_repo.py`、全部 C11/Python 主机单测及 ESP-IDF 5.5.3 `--firmware` 完整构建（7092928 bytes）。
 
 ### 阶段 3：插件后端模型、协议与对话工具升级（对应 PRD 3.1 / 3.2 / 6 节）
 - [ ] **T03**：在插件仓实现 `page_mask` 数据模型、移除 `answers`/`cards`、扩展 `/api/meta` 与 `badge_get`/`badge_update`，版本号升至 `1.3.0`
