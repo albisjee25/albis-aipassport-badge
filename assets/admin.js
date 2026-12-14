@@ -201,15 +201,13 @@ function renderEditors() {
   $('pageCountMeta').textContent = `${enabledPages} / ${pages.length} 已开启`
   $('pageToggleList').innerHTML = pages.map((it) => {
     const on = (pageMask & it.mask) !== 0
-    return `<div class="page-toggle-row ${on ? 'is-on' : ''}">
-      <div class="page-toggle-meta">
-        <span class="page-toggle-name">${esc(it.name)}</span>
-        ${it.locked ? '<span class="page-toggle-lock">常驻</span>' : ''}
-      </div>
-      <button type="button" class="mm-switch" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${esc(it.name)}" data-page-mask="${it.mask}"${it.locked ? ' disabled' : ''}>
-        <span class="mm-switch__knob"></span>
-      </button>
-    </div>`
+    const ctrl = it.locked
+      ? '<span class="page-chip__lock">常驻</span>'
+      : '<span class="page-chip__track" aria-hidden="true"><span class="page-chip__thumb"></span></span>'
+    return `<button type="button" class="page-chip ${on ? 'is-on' : ''}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${esc(it.name)}" data-page-mask="${it.mask}"${it.locked ? ' disabled' : ''}>
+      <span class="page-chip__name">${esc(it.name)}</span>
+      ${ctrl}
+    </button>`
   }).join('')
 
   $('sceneWork').classList.toggle('is-active', p.sub_scene === 0)
